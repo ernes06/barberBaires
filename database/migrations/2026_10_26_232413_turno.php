@@ -10,11 +10,11 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('turno', function (Blueprint $table) {
+        Schema::create('turnos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cliente_id')->constrained('clientes')->cascadeOnDelete();
             $table->date('fecha');
-            $table->int('hora');
+            $table->time('hora');
             $table->enum('servicio', ['corte', 'barba', 'corte_barba', 'color']);
             $table->enum('estado', ['pendiente', 'completado', 'cancelado'])->default('pendiente');
             $table->text('notas')->nullable();
