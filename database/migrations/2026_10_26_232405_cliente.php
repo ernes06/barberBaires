@@ -24,6 +24,8 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        //
+        if (Schema::hasTable('clientes')) {
+            Schema::drop('clientes');
+        }
     }
 };
