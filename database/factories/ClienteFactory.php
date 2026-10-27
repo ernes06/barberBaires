@@ -45,8 +45,8 @@ class ClienteFactory extends Factory
 
         return [
             'nombre' => $nombre . ' ' . $apellido,
-            // Celular de Buenos Aires, ej: 11 15-4567-8901
-            'telefono' => fake()->numerify('11 15-####-####'),
+            // Celular de Buenos Aires, ej: 11-4567-8901
+            'telefono' => fake()->numerify('11-####-####'),
             'email' => fake()->boolean(70) ? $email : null,
         ];
     }
