@@ -36,6 +36,13 @@
         <div class="card-footer d-flex gap-2">
             <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-dark">Editar</a>
             <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">Volver</a>
+
+            <form action="{{ route('clientes.destroy', $cliente) }}" method="POST" class="ms-auto"
+                  onsubmit="return confirm(@js('¿Seguro que querés borrar a ' . $cliente->nombre . '? También se borran todos sus turnos.'))">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">Borrar</button>
+            </form>
         </div>
     </div>
 
