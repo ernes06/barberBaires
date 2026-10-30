@@ -5,7 +5,10 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
-
+/**
+ * Mismas reglas y mensajes que StoreClienteRequest, pero el email
+ * puede repetirse con el del cliente que se está editando.
+ */
 class UpdateClienteRequest extends StoreClienteRequest
 {
     /**
