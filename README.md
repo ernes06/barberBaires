@@ -143,9 +143,25 @@ La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que
 - Si la validación falla, cada campo conserva lo que se escribió (`old()`) y muestra su error debajo, en rojo (`@error`).
 - El botón **Guardar** envía el formulario y **Cancelar** vuelve al listado (`clientes.index`).
 
+### Formulario compartido y edición de cliente
+
+Los campos del formulario (Nombre, Teléfono y Email, con sus errores) están en `resources/views/clientes/_form.blade.php`, y `create.blade.php` y `edit.blade.php` los incluyen con `@include('clientes._form')`. Cada vista pone su propio `<form>`, `@csrf` y botones.
+
+Cada campo toma su valor así:
+
+```blade
+value="{{ old('nombre', $cliente->nombre ?? '') }}"
+```
+
+1. Si la validación falló, `old()` devuelve lo que había escrito el usuario.
+2. Si no, usa el segundo parámetro: el dato actual del cliente (en edit).
+3. En create no existe `$cliente`, y `?? ''` evita el error y deja el campo vacío.
+
+`edit.blade.php` (recibe `$cliente`) envía a `clientes.update`. Como los formularios HTML solo mandan GET o POST, usa `@method('PUT')` para que Laravel lo trate como PUT. El botón **Guardar cambios** envía el formulario y **Cancelar** vuelve al detalle del cliente.
+
 ### Validación al crear un cliente
 
-`ClienteController@store` recibe un `StoreClienteRequest` (`app/Http/Requests/StoreClienteRequest.php`), que valida los datos antes de que entren al método. Si algo falla, Laravel vuelve al formulario con los errores y lo que se había escrito. Si todo está bien, el controlador guarda solo los campos validados (`$request->validated()`) y redirige al listado con el mensaje "Cliente creado correctamente!".
+`ClienteController@store` recibe un `StoreClienteRequest` (`app/Http/Requests/StoreClienteRequest.php`), que valida los datos antes de que entren al método. Si algo falla, Laravel vuelve al formulario con los errores y lo que se había escrito. Si todo está bien, el controlador guarda solo los campos validados (`$request->validated()`) y redirige al listado con el mensaje "¡Cliente creado correctamente!".
 
 | Campo      | Reglas                                                        |
 |------------|---------------------------------------------------------------|
@@ -154,6 +170,30 @@ La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que
 | `email`    | Opcional; si se completa, tiene que ser un email válido y no estar usado por otro cliente |
 
 Los mensajes de error están en castellano, definidos en el método `messages()` del request.
+
+### Validación al editar un cliente
+
+`ClienteController@edit` muestra `clientes.edit` con el cliente. `ClienteController@update` recibe un `UpdateClienteRequest` (`app/Http/Requests/UpdateClienteRequest.php`), guarda los campos validados y redirige al detalle del cliente con el mensaje "¡Cliente actualizado correctamente!".
+
+`UpdateClienteRequest` hereda de `StoreClienteRequest`, así que usa las mismas reglas y mensajes. La única diferencia está en el email: la regla `unique` ignora al cliente que se está editando (`Rule::unique('clientes', 'email')->ignore(...)`). Sin eso, guardar un cliente sin cambiarle el email daría "Ya hay un cliente con ese email", porque lo encontraría a él mismo.
+
+### Detalle de un cliente
+
+`resources/views/clientes/show.blade.php` muestra un cliente (recibe la variable `$cliente`). La ruta es `/clientes/{cliente}` (`clientes.show`): `ClienteController@show` recibe el cliente ya buscado por Laravel a partir del id de la URL (route model binding) y se lo pasa a la vista. Si el id no existe, Laravel devuelve un 404.
+
+- **Arriba:** una card con el nombre, el teléfono, el email (un guion si no tiene) y "Cliente desde" (`created_at` en formato `d/m/Y`). Abajo de la card, los botones **Editar** (`clientes.edit`) y **Volver** (`clientes.index`).
+- **Abajo:** una tabla con los turnos del cliente, del más nuevo al más viejo: fecha (`d/m/Y`), hora sin segundos (`14:30`), servicio y estado.
+  - El servicio se muestra con un nombre legible: `corte_barba` → "Corte y barba".
+  - El estado va en un badge de color: pendiente (amarillo), completado (verde), cancelado (gris).
+  - Si no tiene turnos, la tabla dice "Este cliente todavía no tiene turnos".
+
+#### Botón Borrar
+
+En el pie de la card del detalle, a la derecha, está el botón **Borrar**. Está solo en el detalle y no en el listado, para que el barbero vea de quién se trata antes de borrarlo.
+
+Un link común haría GET, así que el botón es un formulario chico que envía a `clientes.destroy` con `@csrf` y `@method('DELETE')`. Antes de enviarse, `onsubmit="return confirm(...)"` pregunta "¿Seguro que querés borrar a …? También se borran todos sus turnos." Si el usuario cancela, `confirm()` devuelve `false` y el formulario no se envía. El nombre se pasa al JavaScript con `@js(...)`, para que un nombre con comillas no rompa el código.
+
+`ClienteController@destroy` todavía está vacío.
 
 ### Alertas (mensajes flash)
 
