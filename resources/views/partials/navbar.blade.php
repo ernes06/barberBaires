@@ -19,7 +19,7 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('clientes*') ? 'active' : '' }}"
-                        @if (request()->is('clientes*')) aria-current="page" @endif href="{{ url('/clientes') }}">Clientes</a>
+        @if (request()->is('clientes*')) aria-current="page" @endif href="{{ url('/clientes') }}">Clientes</a>
                 </li>
             </ul>
         </div>
