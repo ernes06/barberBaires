@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('turnos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cliente_id')->constrained('clientes')->cascadeOnDelete();
+            $table->foreignId('cliente_id')->constrained('clientes')->restrictOnDelete();
             $table->date('fecha');
             $table->time('hora');
             $table->enum('servicio', ['corte', 'barba', 'corte_barba', 'color']);
