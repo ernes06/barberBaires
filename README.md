@@ -135,6 +135,26 @@ La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que
 - Acciones: **Ver** (`clientes.show`) y **Editar** (`clientes.edit`). El botón Borrar todavía no está.
 - Si no hay clientes, la tabla muestra "Todavía no hay clientes cargados".
 
+### Formulario de nuevo cliente
+
+`resources/views/clientes/create.blade.php` es el formulario para cargar un cliente, con los campos Nombre, Teléfono (máximo 20 caracteres) y Email (opcional).
+
+- Se envía por `POST` a `clientes.store` e incluye `@csrf`; sin ese token Laravel rechaza el envío con un error 419.
+- Si la validación falla, cada campo conserva lo que se escribió (`old()`) y muestra su error debajo, en rojo (`@error`).
+- El botón **Guardar** envía el formulario y **Cancelar** vuelve al listado (`clientes.index`).
+
+### Validación al crear un cliente
+
+`ClienteController@store` recibe un `StoreClienteRequest` (`app/Http/Requests/StoreClienteRequest.php`), que valida los datos antes de que entren al método. Si algo falla, Laravel vuelve al formulario con los errores y lo que se había escrito. Si todo está bien, el controlador guarda solo los campos validados (`$request->validated()`) y redirige al listado con el mensaje "Cliente creado correctamente!".
+
+| Campo      | Reglas                                                        |
+|------------|---------------------------------------------------------------|
+| `nombre`   | Obligatorio, texto, hasta 255 caracteres                      |
+| `telefono` | Obligatorio, texto, hasta 20 caracteres (el límite de la columna) |
+| `email`    | Opcional; si se completa, tiene que ser un email válido y no estar usado por otro cliente |
+
+Los mensajes de error están en castellano, definidos en el método `messages()` del request.
+
 ### Alertas (mensajes flash)
 
 `resources/views/partials/alertas.blade.php` muestra los mensajes que deja un controlador después de una acción, como "Cliente creado correctamente". El layout lo incluye arriba del contenido de cada página.
