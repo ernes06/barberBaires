@@ -38,7 +38,8 @@
             <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">Volver</a>
 
             <form action="{{ route('clientes.destroy', $cliente) }}" method="POST" class="ms-auto"
-                  onsubmit="return confirm(@js('¿Seguro que querés borrar a ' . $cliente->nombre . '? También se borran todos sus turnos.'))">
+                  data-confirm="¿Seguro que querés borrar a {{ $cliente->nombre }}?"
+                  onsubmit="return confirm(this.dataset.confirm)">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-outline-danger">Borrar</button>

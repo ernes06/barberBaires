@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\TurnoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('inicio');
 })->name('inicio');
 
-
-use App\Http\Controllers\ClienteController;
-
 Route::resource('clientes', ClienteController::class);
+Route::resource('turnos', TurnoController::class);

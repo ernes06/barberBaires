@@ -8,8 +8,8 @@
         <p class="lead text-body-secondary mb-4">Gestión de turnos y clientes de la barbería.</p>
 
         <div class="d-flex gap-2 justify-content-center">
-            <a href="{{ url('/turnos') }}" class="btn btn-dark btn-lg">Ver turnos</a>
-            <a href="{{ url('/clientes') }}" class="btn btn-outline-dark btn-lg">Ver clientes</a>
+            <a href="{{ route('turnos.index') }}" class="btn btn-dark btn-lg">Ver turnos</a>
+            <a href="{{ route('clientes.index') }}" class="btn btn-outline-dark btn-lg">Ver clientes</a>
         </div>
     </div>
 @endsection
