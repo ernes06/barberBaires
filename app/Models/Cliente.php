@@ -15,6 +15,16 @@ class Cliente extends Model
 {
     return $this->hasMany(Turno::class);
 }
+
+    // el turno pendiente más cercano, de hoy en adelante
+    public function proximoTurno()
+    {
+        return $this->hasOne(Turno::class)
+            ->where('estado', 'pendiente')
+            ->whereDate('fecha', '>=', today())
+            ->orderBy('fecha')
+            ->orderBy('hora');
+    }
 }
 
 

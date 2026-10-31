@@ -15,7 +15,7 @@ class ClienteController extends Controller
      */
     public function index()
     {
-        $clientes = Cliente::query()->orderBy("id","desc")->get();
+        $clientes = Cliente::query()->with('proximoTurno')->orderBy("id","desc")->get();
 
         return view('clientes.index', compact('clientes'));
     }
