@@ -21,9 +21,8 @@ class TurnoFactory extends Factory
         return [
             'cliente_id' => Cliente::factory(),
             'fecha' => fake()->dateTimeBetween('-1 month', '+1 month')->format('Y-m-d'),
-            // Turnos cada 30 minutos entre las 9:00 y las 19:30
-            'hora' => sprintf('%02d:%s', fake()->numberBetween(9, 19), fake()->randomElement(['00', '30'])),
-            'servicio' => fake()->randomElement(['corte', 'barba', 'corte_barba', 'color']),
+            'hora' => fake()->randomElement(Turno::HORARIOS),
+            'servicio' => fake()->randomElement(array_keys(Turno::SERVICIOS)),
             'estado' => 'pendiente',
             'notas' => fake()->optional(0.3)->randomElement([
                 'Degradé bajo, arriba con tijera',

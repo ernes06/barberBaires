@@ -39,7 +39,7 @@ Migración: `database/migrations/2026_10_26_232413_turno.php`
 | Columna      | Tipo          | Notas                                                        |
 |--------------|---------------|--------------------------------------------------------------|
 | `id`         | bigint        | Clave primaria                                               |
-| `cliente_id` | bigint        | Clave foránea a `clientes.id`. Si se borra el cliente, se borran sus turnos (`cascadeOnDelete`) |
+| `cliente_id` | bigint        | Clave foránea a `clientes.id`. La base no deja borrar un cliente que tiene turnos (`restrictOnDelete`) |
 | `fecha`      | date          |                                                              |
 | `hora`       | time          | Formato `HH:MM:SS`                                           |
 | `servicio`   | enum          | `corte`, `barba`, `corte_barba`, `color`                     |
@@ -56,6 +56,7 @@ Las dos migraciones verifican en `down()` que la tabla exista antes de borrarla,
 - **Campos asignables (`$fillable`):** `nombre`, `telefono`, `email`
 - **Relaciones:**
   - `turnos()`: un cliente tiene muchos turnos (`hasMany`).
+  - `proximoTurno()`: el turno pendiente más cercano, de hoy en adelante (`hasOne`, ordenado por fecha y hora). Si no tiene ninguno, es `null`.
 
 ```php
 $cliente->turnos; // todos los turnos del cliente
@@ -67,6 +68,16 @@ $cliente->turnos; // todos los turnos del cliente
 - **Relaciones:**
   - `cliente()`: cada turno pertenece a un cliente (`belongsTo`).
 - **Casts:** `fecha` se convierte a fecha (Carbon), así que se puede usar `$turno->fecha->format('d/m/Y')`.
+- **Constantes:**
+  - `SERVICIOS`: clave del servicio → nombre legible. Las claves son los valores del enum de la migración.
+  - `HORARIOS`: los horarios de atención, cada media hora de `09:00` a `19:30`. Los usan el select del formulario, la validación y el factory.
+  - `ESTADOS`: clave del estado → nombre legible.
+  - `COLORES_ESTADO`: clave del estado → clase de Bootstrap del badge.
+- **Para mostrar en las vistas:**
+  - `nombreServicio()`: el servicio con un nombre legible (`corte_barba` → "Corte y barba"). Los nombres están en la constante `Turno::SERVICIOS`.
+  - `nombreEstado()`: el estado con un nombre legible (`pendiente` → "Pendiente").
+  - `colorEstado()`: la clase de Bootstrap del badge del estado (`pendiente` amarillo, `completado` verde, `cancelado` gris). Están en `Turno::COLORES_ESTADO`.
+  - `horaCorta()`: la hora sin segundos (`14:30:00` → `14:30`), o `null` si el turno todavía no tiene hora.
 - **Métodos de estado:**
   - `estaPendiente()`: devuelve `true` si el estado es `pendiente`.
   - `cancelar()`: pasa el turno a `cancelado`, solo si está pendiente.
@@ -90,7 +101,7 @@ $turno->cancelar();      // estado = cancelado
 
 ### Página de inicio
 
-La ruta `/` (con nombre `inicio`, en `routes/web.php`) muestra `resources/views/inicio.blade.php`, que usa el layout principal. Tiene el título de la barbería y dos botones: **Ver turnos** (`/turnos`) y **Ver clientes** (`/clientes`).
+La ruta `/` (con nombre `inicio`, en `routes/web.php`) muestra `resources/views/inicio.blade.php`, que usa el layout principal. Tiene el título de la barbería y dos botones: **Ver turnos** (`turnos.index`) y **Ver clientes** (`clientes.index`).
 
 La vista `welcome.blade.php` que trae Laravel sigue en el proyecto, pero ya no la usa ninguna ruta.
 
@@ -119,20 +130,21 @@ Como Bootstrap viene del CDN, no hace falta correr `npm run dev`, pero sí tener
 
 `resources/views/partials/navbar.blade.php` es la barra de navegación (navbar oscura de Bootstrap). El layout la incluye con `@include('partials.navbar')`.
 
-- Muestra la marca **BarberBaires** y los links **Inicio** (`/`), **Turnos** (`/turnos`) y **Clientes** (`/clientes`).
-- Marca como activo el link de la sección en la que estás, también en sus subpáginas (por ejemplo `/turnos/5`).
+- Muestra la marca **BarberBaires** y los links **Inicio** (`inicio`), **Turnos** (`turnos.index`) y **Clientes** (`clientes.index`). Los links se arman con `route()` a partir del nombre de la ruta, así que si cambia una URL en `routes/web.php` no hay que tocar el navbar.
+- Marca como activo el link de la sección en la que estás, también en sus subpáginas, con `request()->routeIs('turnos.*')`: `turnos.*` abarca `turnos.index`, `turnos.show`, `turnos.edit`, etc.
 - En pantallas chicas los links se esconden en un menú hamburguesa (usa el JS de Bootstrap que carga el layout).
 
-Las rutas `/turnos` y `/clientes` todavía no existen, así que esos links dan 404 por ahora.
+Las rutas de clientes y turnos se registran en `routes/web.php` con `Route::resource(...)`, que crea las 7 rutas (index, create, store, show, edit, update, destroy) de cada uno.
 
 ### Listado de clientes
 
 La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que trae todos los clientes ordenados del más nuevo al más viejo y muestra `resources/views/clientes/index.blade.php`.
 
-- Arriba, el título **Clientes** y el botón **Nuevo cliente** (`clientes.create`), que por ahora abre una página en blanco.
-- Una tabla con las columnas Nombre, Teléfono, Email y Acciones, dentro de un `table-responsive` para poder deslizarla en el celular.
+- Arriba, el título **Clientes** y el botón **Nuevo cliente** (`clientes.create`), que abre el formulario de alta.
+- Una tabla con las columnas Nombre, Teléfono, Email, Próximo turno y Acciones, dentro de un `table-responsive` para poder deslizarla en el celular.
 - Si el cliente no tiene email, se muestra un guion (—).
-- Acciones: **Ver** (`clientes.show`) y **Editar** (`clientes.edit`). El botón Borrar todavía no está.
+- **Próximo turno:** día y hora (`d/m/Y H:i`) del turno pendiente más cercano del cliente, o un guion si no tiene. El controlador lo trae con `with('proximoTurno')`, así se buscan los turnos de todos los clientes en una sola consulta, en vez de una por fila.
+- Acciones: **Ver** (`clientes.show`) y **Editar** (`clientes.edit`). El botón Borrar está en el detalle del cliente.
 - Si no hay clientes, la tabla muestra "Todavía no hay clientes cargados".
 
 ### Formulario de nuevo cliente
@@ -182,18 +194,79 @@ Los mensajes de error están en castellano, definidos en el método `messages()`
 `resources/views/clientes/show.blade.php` muestra un cliente (recibe la variable `$cliente`). La ruta es `/clientes/{cliente}` (`clientes.show`): `ClienteController@show` recibe el cliente ya buscado por Laravel a partir del id de la URL (route model binding) y se lo pasa a la vista. Si el id no existe, Laravel devuelve un 404.
 
 - **Arriba:** una card con el nombre, el teléfono, el email (un guion si no tiene) y "Cliente desde" (`created_at` en formato `d/m/Y`). Abajo de la card, los botones **Editar** (`clientes.edit`) y **Volver** (`clientes.index`).
-- **Abajo:** una tabla con los turnos del cliente, del más nuevo al más viejo: fecha (`d/m/Y`), hora sin segundos (`14:30`), servicio y estado.
-  - El servicio se muestra con un nombre legible: `corte_barba` → "Corte y barba".
-  - El estado va en un badge de color: pendiente (amarillo), completado (verde), cancelado (gris).
+- **Abajo:** el botón **Nuevo turno**, que abre el formulario de turnos con este cliente ya elegido (`turnos.create?cliente_id=…`), y una tabla con los turnos del cliente, del más nuevo al más viejo: fecha (`d/m/Y`), hora sin segundos (`14:30`), servicio, estado y un botón **Ver** que lleva al detalle del turno.
+  - El servicio, el color del estado y la hora salen de los métodos `nombreServicio()`, `colorEstado()` y `horaCorta()` del modelo `Turno`.
   - Si no tiene turnos, la tabla dice "Este cliente todavía no tiene turnos".
 
 #### Botón Borrar
 
 En el pie de la card del detalle, a la derecha, está el botón **Borrar**. Está solo en el detalle y no en el listado, para que el barbero vea de quién se trata antes de borrarlo.
 
-Un link común haría GET, así que el botón es un formulario chico que envía a `clientes.destroy` con `@csrf` y `@method('DELETE')`. Antes de enviarse, `onsubmit="return confirm(...)"` pregunta "¿Seguro que querés borrar a …? También se borran todos sus turnos." Si el usuario cancela, `confirm()` devuelve `false` y el formulario no se envía. El nombre se pasa al JavaScript con `@js(...)`, para que un nombre con comillas no rompa el código.
+Un link común haría GET, así que el botón es un formulario chico que envía a `clientes.destroy` con `@csrf` y `@method('DELETE')`. Antes de enviarse, `onsubmit="return confirm(...)"` pregunta "¿Seguro que querés borrar a …?" Si el usuario cancela, `confirm()` devuelve `false` y el formulario no se envía. El mensaje va en el atributo `data-confirm` (con `{{ }}`, que escapa el nombre) y el JavaScript lo lee con `this.dataset.confirm`. Así un nombre con comillas no rompe el código y el editor no marca errores en el `onsubmit`.
 
-`ClienteController@destroy` todavía está vacío.
+`ClienteController@destroy` no deja borrar un cliente que tiene turnos: vuelve al detalle con el error "No se puede eliminar un cliente con turnos registrados." Si no tiene turnos, lo borra y redirige al listado con "Cliente eliminado correctamente."
+
+### Turnos
+
+`TurnoController` maneja el CRUD de turnos, más dos acciones propias para cambiar el estado.
+
+| Ruta | Nombre | Qué hace |
+|------|--------|----------|
+| `GET /turnos` | `turnos.index` | Listado de turnos |
+| `GET /turnos/create` | `turnos.create` | Formulario de alta. Con `?cliente_id=5` el cliente 5 queda elegido |
+| `POST /turnos` | `turnos.store` | Guarda el turno y va a su detalle |
+| `GET /turnos/{turno}` | `turnos.show` | Detalle del turno |
+| `GET /turnos/{turno}/edit` | `turnos.edit` | Formulario de edición (solo turnos pendientes) |
+| `PUT /turnos/{turno}` | `turnos.update` | Guarda los cambios (solo turnos pendientes) |
+| `DELETE /turnos/{turno}` | `turnos.destroy` | Borra el turno |
+| `PATCH /turnos/{turno}/cancelar` | `turnos.cancelar` | Pasa el turno a cancelado |
+| `PATCH /turnos/{turno}/completar` | `turnos.completar` | Pasa el turno a completado |
+
+Las rutas `cancelar` y `completar` usan los métodos `cancelar()` y `completar()` del modelo. Si el turno no está pendiente, vuelven a la página anterior con un mensaje de error.
+
+#### Listado
+
+`resources/views/turnos/index.blade.php`: el título **Turnos**, el botón **Nuevo turno** y una tabla con fecha (`d/m/Y`), hora (sin segundos), cliente (con link a su detalle), servicio, estado (badge de color) y acciones. En las acciones está **Ver** y, si el turno está pendiente, **Completar** y **Cancelar**. Los clientes se traen con `with('cliente')`, para no hacer una consulta por fila. Si no hay turnos, la tabla muestra "Todavía no hay turnos cargados".
+
+#### Formulario (crear y editar)
+
+Los campos están en `resources/views/turnos/_form.blade.php`, compartido por `create.blade.php` y `edit.blade.php` (igual que en clientes). Las dos vistas reciben `$turno` (en create, un turno vacío) y `$clientes`, ordenados por nombre.
+
+- **Cliente:** un select con nombre y teléfono.
+- **Fecha:** un `input type="date"` con `min` en hoy, para que el navegador no deje elegir días pasados.
+- **Hora:** un select con `Turno::HORARIOS`.
+- **Servicio:** un select con `Turno::SERVICIOS`.
+- **Notas:** opcional, hasta 1000 caracteres.
+
+La opción elegida se marca con `@selected(old('campo', $turno->campo) == $valor)`. Así, si falla la validación queda lo que eligió el usuario, y en edit queda el dato actual.
+
+#### Validación
+
+`StoreTurnoRequest` (al crear) y `UpdateTurnoRequest` (al editar, hereda del primero), con mensajes en castellano:
+
+| Campo | Reglas |
+|-------|--------|
+| `cliente_id` | Obligatorio y tiene que existir en `clientes` (`exists`) |
+| `fecha` | Obligatoria, fecha válida, de hoy en adelante (`after_or_equal:today`) |
+| `hora` | Obligatoria, uno de `Turno::HORARIOS` (`Rule::in`) y libre (ver abajo). Si el turno es para hoy, la hora no puede haber pasado |
+| `servicio` | Obligatorio, una clave de `Turno::SERVICIOS` (`Rule::in`) |
+| `notas` | Opcional, hasta 1000 caracteres |
+
+**Sin turnos superpuestos:** la hora tiene que ser única entre los turnos de ese día que no estén cancelados:
+
+```php
+Rule::unique('turnos', 'hora')->where(function ($query) {
+    $query->whereDate('fecha', $this->input('fecha'))->where('estado', '!=', 'cancelado');
+});
+```
+
+Un turno cancelado deja la hora libre. `UpdateTurnoRequest` le agrega `->ignore($this->route('turno'))`, para que al editar un turno sin cambiarle la hora no choque consigo mismo. Se usa `whereDate` y no `where` porque Eloquent guarda la fecha como `2026-11-30 00:00:00`: MySQL la recorta (la columna es `date`), pero SQLite, la base de los tests, no.
+
+#### Detalle
+
+`resources/views/turnos/show.blade.php`: fecha, hora, badge del estado, cliente (con link y teléfono), servicio y notas. Abajo, los botones **Completar** y **Cancelar** (si está pendiente), **Editar** (si está pendiente), **Volver** y **Borrar** (con confirmación).
+
+Los botones Completar y Cancelar están en el parcial `turnos/_acciones_estado.blade.php`, que se usa en el listado y en el detalle. Cada uno es un formulario chico con `@method('PATCH')`, y Cancelar pide confirmación.
 
 ### Alertas (mensajes flash)
 

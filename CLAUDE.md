@@ -1,47 +1,125 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# barberBaires
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Sistema de turnos para una barbería, hecho con Laravel siguiendo el patrón MVC.
+Es el **primer proyecto de portfolio** del autor: importan el código prolijo, los commits claros y un README completo.
 
-## Prerequisites
+## Cómo trabajar conmigo (leer antes de responder)
 
-Verify that PHP and Composer are available:
+- **Yo escribo el código. Vos me guiás y revisás.** No escribas ni edites archivos del proyecto salvo que te lo pida explícitamente. Explicá qué hay que hacer, dame pistas (qué buscar en la documentación, qué método usar) y revisá lo que te paso.
+- Si me trabo varias veces con lo mismo, podés mostrarme el código, pero explicando cada línea.
+- Al revisar: primero lo que está bien, después lo que hay que corregir y por qué, y al final detalles menores de estilo.
+- Respondé en **español rioplatense**, claro y directo. Estoy aprendiendo: si uso un concepto mal, explicámelo con un ejemplo simple.
+- Cuando termino un paso, sugerime un **mensaje de commit** (summary corto en español, en presente: "Agrega...", "Corrige...").
+- **Después de cada respuesta, mostrá el roadmap** (sección de abajo) con lo terminado tachado y una marca "← estás acá" en el paso actual. Si terminamos algo, actualizá también este archivo.
 
-```sh
-php -v
-composer -V
+## Stack y entorno
+
+- **Laravel 13.38** con **PHP 8.3+** (8.3.33 en la PC principal, 8.3.36 en la segunda). Laravel 13 **no** funciona con PHP 8.2.
+- **MySQL** (Laragon). Base de datos: **`barberia`**, usuario `root`, sin contraseña.
+- **Blade + Bootstrap 5.3.8 por CDN** (con `integrity`). No se usa Vite ni npm: el layout no tiene `@vite`.
+- **Laragon** en las dos PCs. URL local: `http://barberbaires.test`. Proyecto en `C:\laragon\www\barberBaires`.
+- En la segunda PC conviven **XAMPP (PHP 8.2)** y Laragon: nunca prendidos a la vez (mismos puertos 80 y 3306). En el Path del sistema, el PHP de Laragon está **por encima** de `C:\xampp\php`.
+- **GitHub Desktop** para commits. Repo privado por ahora (se hace público al cerrar la Fase 4).
+- Si Composer falla con *"certificate verify failed"* / *curl error 60*: suele ser **Avast** (escudo web / análisis HTTPS). El `php.ini` apunta `curl.cainfo` y `openssl.cafile` a `C:\laragon\etc\ssl\cacert.pem`, que tiene agregadas las raíces nuevas de Let's Encrypt (Root YE/YR).
+
+### Idioma (`.env`)
+```
+APP_LOCALE=es
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=es_AR
 ```
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
+### Instalar en otra PC
 ```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
+composer install
+copy .env.example .env
+php artisan key:generate
+(ajustar las líneas DB_ del .env y crear la base `barberia`)
+php artisan migrate --seed
 ```
+Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 
-Linux:
+## Modelo de datos
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
+**clientes**: `id`, `nombre` (obligatorio), `telefono` (obligatorio, máx. 20), `email` (opcional, único a nivel validación), timestamps.
 
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
+**turnos**: `id`, `cliente_id` (FK a clientes con **`restrictOnDelete`**), `fecha` (date), `hora` (time), `servicio` (enum), `estado` (enum: `pendiente` por defecto, `completado`, `cancelado`), `notas` (opcional), timestamps.
 
-## Agent Setup
+- Servicios: `corte`, `barba`, `corte_barba` y `color` (verificar que coincidan migración, factory, validación y vistas).
+- Relación: `Cliente` **hasMany** `Turno`; `Turno` **belongsTo** `Cliente`.
+- `Turno` tiene cast `fecha => date` y los métodos `estaPendiente()` (devuelve bool), `cancelar()` y `completar()` (solo actúan si está pendiente).
 
-Install Laravel Boost from the application root before making application changes:
+## Decisiones y convenciones
 
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
+- Controladores de recursos con `Route::resource` y rutas con nombre (`route('clientes.index')`, etc.).
+- Validación en **Form Requests** con mensajes en español: `StoreClienteRequest` y `UpdateClienteRequest` (este **hereda** del Store y cambia la regla `unique` del email para ignorar al cliente editado con `Rule::unique(...)->ignore($this->route('cliente'))`).
+- Guardar siempre con `$request->validated()`, nunca `$request->all()`.
+- Mensajes flash con las claves **`success`** y **`error`** (los lee `partials/alertas.blade.php`).
+- Borrar un cliente con turnos: el controlador lo frena con `$cliente->turnos()->exists()` y `back()->with('error', ...)`, y la base lo frena también con `restrictOnDelete`.
+- Formularios compartidos en un partial `_form.blade.php` (con `old('campo', $valorActual)`).
+- Evitar N+1 con `with()` (por ejemplo, `Turno::with('cliente')`).
+- Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
+- Estilo: comillas simples, espacio después de coma, indentación consistente (se formateará con Pint en la Fase 8).
+- Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. El seeder crea 15 clientes con 1 a 3 turnos cada uno.
 
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Roadmap
+
+**Fase 0: Preparación** ✅
+- [x] Laravel instalado, base `barberia` creada, `.env` configurado
+- [x] Repo en GitHub (privado) y primer commit
+- [x] Proyecto funcionando en la segunda PC
+- [ ] `.env.example` con la configuración de MySQL e idioma
+
+**Fase 1: Modelado de datos** ✅
+- [x] Migraciones (con `restrictOnDelete`), modelos y relaciones
+- [x] Métodos de estado en `Turno`
+- [x] Idioma configurado
+- [x] Factories y seeders
+
+**Fase 2: Layout base** ✅
+- [x] Plantilla Blade con Bootstrap, navbar, alertas y página de inicio
+- [x] Identidad visual definida (se aplica en la Fase 7)
+
+**Fase 3: CRUD de Clientes** ✅
+- [x] index, create/store, show (con sus turnos), edit/update con `_form`, destroy con control de turnos
+- [x] Form Requests con mensajes en español
+
+**Fase 4: CRUD de Turnos** ✅ (falta pasar el repo a público)
+- [x] Controlador de recursos, rutas y link de la navbar
+- [x] Listado con `with('cliente')`, ordenado por fecha y hora
+- [x] Constantes `SERVICIOS` (clave → nombre legible) y `HORARIOS` en el modelo `Turno`
+- [x] Crear: `create` pasa los clientes ordenados por nombre; `_form` con select de cliente, fecha (`min` hoy), select de hora y de servicio (`@selected`), notas
+- [x] `StoreTurnoRequest`: `cliente_id` con `exists`, fecha `after_or_equal:today`, hora y servicio con `Rule::in`, notas opcional
+- [x] Sin turnos superpuestos: hora única por fecha entre turnos no cancelados (`Rule::unique` con `where()`)
+- [x] Editar con `UpdateTurnoRequest` (que ignore el propio turno)
+- [x] Botones para cancelar y completar (rutas extra que usan los métodos del modelo)
+- [x] Botón "Nuevo turno" desde el detalle del cliente
+- [x] README básico
+- [ ] Pasar el repo a público
+
+**Fase 5: Mejoras**
+- [ ] Vista "Turnos de hoy"
+- [ ] Filtros por fecha y estado (mostrar primero los próximos)
+- [ ] Buscador de clientes
+- [ ] Paginación
+- [x] Badges de color por estado
+
+**Fase 6: Login** (opcional)
+- [ ] Login del barbero, rutas protegidas y usuario de prueba
+
+**Fase 7: Diseño**
+- [ ] Aplicar la identidad visual en todas las pantallas
+- [ ] Inicio con más presencia (portada, resumen del día)
+- [ ] Revisar consistencia de listados, formularios y tarjetas
+- [ ] Probar en celular
+
+**Fase 8: Calidad**
+- [ ] Formatear con Pint
+- [ ] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos)
+
+**Fase 9: Presentación en GitHub**
+- [ ] README completo: descripción, capturas, tecnologías, diagrama de la base, instalación, usuario de prueba, requisito PHP 8.3+
+- [ ] Descripción y etiquetas del repo
+- [ ] Demo online (opcional)
+
+**Versión 2:** barberos, servicios con precio y duración, calendario semanal, recordatorios por email.
