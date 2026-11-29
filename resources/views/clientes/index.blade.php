@@ -8,6 +8,15 @@
         <a href="{{ route('clientes.create') }}" class="btn btn-dark">Nuevo cliente</a>
     </div>
 
+    <form action="{{ route('clientes.index') }}" method="GET" class="d-flex gap-2 mb-4" role="search">
+        <input type="search" name="buscar" value="{{ request('buscar') }}" class="form-control"
+               placeholder="Buscar por nombre, teléfono o email" aria-label="Buscar clientes">
+        <button type="submit" class="btn btn-outline-dark">Buscar</button>
+        @if (request()->filled('buscar'))
+            <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">Limpiar</a>
+        @endif
+    </form>
+
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle">
             <thead>
@@ -27,7 +36,7 @@
                         <td>{{ $cliente->email ?? '—' }}</td>
                         <td>
                             @if ($cliente->proximoTurno)
-                                {{ $cliente->proximoTurno->fecha->format('d/m/Y') }} {{ substr($cliente->proximoTurno->hora, 0, 5) }}
+                                {{ $cliente->proximoTurno->fecha->format('d/m/Y') }} {{ $cliente->proximoTurno->horaCorta() }}
                             @else
                                 —
                             @endif
@@ -39,10 +48,18 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-body-secondary py-4">Todavía no hay clientes cargados</td>
+                        <td colspan="5" class="text-center text-body-secondary py-4">
+                            @if (request()->filled('buscar'))
+                                No hay clientes que coincidan con "{{ request('buscar') }}"
+                            @else
+                                Todavía no hay clientes cargados
+                            @endif
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+
+    {{ $clientes->links() }}
 @endsection

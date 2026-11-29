@@ -14,8 +14,14 @@
                         @if (request()->routeIs('inicio')) aria-current="page" @endif href="{{ route('inicio') }}">Inicio</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('turnos.*') ? 'active' : '' }}"
-                        @if (request()->routeIs('turnos.*')) aria-current="page" @endif href="{{ route('turnos.index') }}">Turnos</a>
+                    <a class="nav-link {{ request()->routeIs('turnos.hoy') ? 'active' : '' }}"
+                        @if (request()->routeIs('turnos.hoy')) aria-current="page" @endif href="{{ route('turnos.hoy') }}">Hoy</a>
+                </li>
+                {{-- turnos.hoy también entra en turnos.*, por eso se excluye --}}
+                @php($enTurnos = request()->routeIs('turnos.*') && ! request()->routeIs('turnos.hoy'))
+                <li class="nav-item">
+                    <a class="nav-link {{ $enTurnos ? 'active' : '' }}"
+                        @if ($enTurnos) aria-current="page" @endif href="{{ route('turnos.index') }}">Turnos</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}"

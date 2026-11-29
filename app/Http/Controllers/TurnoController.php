@@ -7,16 +7,53 @@ use App\Http\Requests\UpdateTurnoRequest;
 use App\Models\Cliente;
 use App\Models\Turno;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TurnoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $turnos = Turno::query()->with('cliente')->orderBy('fecha')->orderBy('hora')->get();
-        return view('turnos.index', compact('turnos'));
+        $filtros = $request->validate([
+            'cuando' => ['nullable', Rule::in(['proximos', 'pasados', 'todos'])],
+            'fecha' => ['nullable', 'date'],
+            'estado' => ['nullable', Rule::in(array_keys(Turno::ESTADOS))],
+        ]);
+        $cuando = $filtros['cuando'] ?? 'proximos';
+
+        $query = Turno::query()->with('cliente');
+
+        // una fecha puntual tiene prioridad sobre "cuándo"
+        if (! empty($filtros['fecha'])) {
+            $query->whereDate('fecha', $filtros['fecha']);
+        } elseif ($cuando === 'proximos') {
+            $query->whereDate('fecha', '>=', today());
+        } elseif ($cuando === 'pasados') {
+            $query->whereDate('fecha', '<', today());
+        }
+
+        if (! empty($filtros['estado'])) {
+            $query->where('estado', $filtros['estado']);
+        }
+
+        // los próximos, del más cercano al más lejano; los pasados, del más reciente al más viejo
+        $orden = ($cuando === 'proximos' || ! empty($filtros['fecha'])) ? 'asc' : 'desc';
+        $turnos = $query->orderBy('fecha', $orden)->orderBy('hora', $orden)->paginate(15)->withQueryString();
+
+        return view('turnos.index', compact('turnos', 'cuando'));
+    }
+
+    /**
+     * Los turnos de hoy, por hora.
+     */
+    public function hoy()
+    {
+        $turnos = Turno::query()->with('cliente')->whereDate('fecha', today())->orderBy('hora')->get();
+        $cantidades = $turnos->countBy('estado');
+
+        return view('turnos.hoy', compact('turnos', 'cantidades'));
     }
 
     /**

@@ -13,9 +13,23 @@ class ClienteController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $clientes = Cliente::query()->with('proximoTurno')->orderBy("id","desc")->get();
+        $buscar = $request->query('buscar');
+
+        $clientes = Cliente::query()
+            ->with('proximoTurno')
+            ->when($buscar, function ($query, $buscar) {
+                // entre paréntesis, para que los orWhere no se mezclen con otras condiciones
+                $query->where(function ($query) use ($buscar) {
+                    $query->where('nombre', 'like', "%{$buscar}%")
+                        ->orWhere('telefono', 'like', "%{$buscar}%")
+                        ->orWhere('email', 'like', "%{$buscar}%");
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('clientes.index', compact('clientes'));
     }

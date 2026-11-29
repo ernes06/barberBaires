@@ -97,11 +97,11 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] README básico
 - [ ] Pasar el repo a público
 
-**Fase 5: Mejoras**
-- [ ] Vista "Turnos de hoy"
-- [ ] Filtros por fecha y estado (mostrar primero los próximos)
-- [ ] Buscador de clientes
-- [ ] Paginación
+**Fase 5: Mejoras** ✅
+- [x] Vista "Turnos de hoy"
+- [x] Filtros por fecha y estado (mostrar primero los próximos)
+- [x] Buscador de clientes
+- [x] Paginación
 - [x] Badges de color por estado
 
 **Fase 6: Login** (opcional)

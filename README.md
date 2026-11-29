@@ -130,21 +130,23 @@ Como Bootstrap viene del CDN, no hace falta correr `npm run dev`, pero sí tener
 
 `resources/views/partials/navbar.blade.php` es la barra de navegación (navbar oscura de Bootstrap). El layout la incluye con `@include('partials.navbar')`.
 
-- Muestra la marca **BarberBaires** y los links **Inicio** (`inicio`), **Turnos** (`turnos.index`) y **Clientes** (`clientes.index`). Los links se arman con `route()` a partir del nombre de la ruta, así que si cambia una URL en `routes/web.php` no hay que tocar el navbar.
-- Marca como activo el link de la sección en la que estás, también en sus subpáginas, con `request()->routeIs('turnos.*')`: `turnos.*` abarca `turnos.index`, `turnos.show`, `turnos.edit`, etc.
+- Muestra la marca **BarberBaires** y los links **Inicio** (`inicio`), **Hoy** (`turnos.hoy`), **Turnos** (`turnos.index`) y **Clientes** (`clientes.index`). Los links se arman con `route()` a partir del nombre de la ruta, así que si cambia una URL en `routes/web.php` no hay que tocar el navbar.
+- Marca como activo el link de la sección en la que estás, también en sus subpáginas, con `request()->routeIs('turnos.*')`: `turnos.*` abarca `turnos.index`, `turnos.show`, `turnos.edit`, etc. Como `turnos.hoy` también entra en `turnos.*`, el link Turnos la excluye, para que no queden dos links activos.
 - En pantallas chicas los links se esconden en un menú hamburguesa (usa el JS de Bootstrap que carga el layout).
 
 Las rutas de clientes y turnos se registran en `routes/web.php` con `Route::resource(...)`, que crea las 7 rutas (index, create, store, show, edit, update, destroy) de cada uno.
 
 ### Listado de clientes
 
-La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que trae todos los clientes ordenados del más nuevo al más viejo y muestra `resources/views/clientes/index.blade.php`.
+La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que trae los clientes ordenados del más nuevo al más viejo, de a 15 por página, y muestra `resources/views/clientes/index.blade.php`.
 
 - Arriba, el título **Clientes** y el botón **Nuevo cliente** (`clientes.create`), que abre el formulario de alta.
 - Una tabla con las columnas Nombre, Teléfono, Email, Próximo turno y Acciones, dentro de un `table-responsive` para poder deslizarla en el celular.
 - Si el cliente no tiene email, se muestra un guion (—).
 - **Próximo turno:** día y hora (`d/m/Y H:i`) del turno pendiente más cercano del cliente, o un guion si no tiene. El controlador lo trae con `with('proximoTurno')`, así se buscan los turnos de todos los clientes en una sola consulta, en vez de una por fila.
 - Acciones: **Ver** (`clientes.show`) y **Editar** (`clientes.edit`). El botón Borrar está en el detalle del cliente.
+- **Buscador:** un campo arriba de la tabla busca en el nombre, el teléfono y el email (`?buscar=lautaro`). Las tres condiciones van agrupadas en un `where(function ...)`, para que los `orWhere` no se mezclen con otras condiciones de la consulta. Si no hay resultados, la tabla lo dice, y el botón **Limpiar** vuelve al listado completo.
+- **Paginación:** abajo de la tabla, con `$clientes->links()`. `withQueryString()` hace que los links de página conserven la búsqueda.
 - Si no hay clientes, la tabla muestra "Todavía no hay clientes cargados".
 
 ### Formulario de nuevo cliente
@@ -212,7 +214,8 @@ Un link común haría GET, así que el botón es un formulario chico que envía 
 
 | Ruta | Nombre | Qué hace |
 |------|--------|----------|
-| `GET /turnos` | `turnos.index` | Listado de turnos |
+| `GET /turnos` | `turnos.index` | Listado de turnos, con filtros y paginación |
+| `GET /turnos/hoy` | `turnos.hoy` | Los turnos de hoy |
 | `GET /turnos/create` | `turnos.create` | Formulario de alta. Con `?cliente_id=5` el cliente 5 queda elegido |
 | `POST /turnos` | `turnos.store` | Guarda el turno y va a su detalle |
 | `GET /turnos/{turno}` | `turnos.show` | Detalle del turno |
@@ -222,11 +225,29 @@ Un link común haría GET, así que el botón es un formulario chico que envía 
 | `PATCH /turnos/{turno}/cancelar` | `turnos.cancelar` | Pasa el turno a cancelado |
 | `PATCH /turnos/{turno}/completar` | `turnos.completar` | Pasa el turno a completado |
 
+`turnos/hoy` está definida **antes** del `Route::resource`. Si estuviera después, Laravel la tomaría como `turnos/{turno}` con `hoy` como id, y daría 404.
+
 Las rutas `cancelar` y `completar` usan los métodos `cancelar()` y `completar()` del modelo. Si el turno no está pendiente, vuelven a la página anterior con un mensaje de error.
 
 #### Listado
 
-`resources/views/turnos/index.blade.php`: el título **Turnos**, el botón **Nuevo turno** y una tabla con fecha (`d/m/Y`), hora (sin segundos), cliente (con link a su detalle), servicio, estado (badge de color) y acciones. En las acciones está **Ver** y, si el turno está pendiente, **Completar** y **Cancelar**. Los clientes se traen con `with('cliente')`, para no hacer una consulta por fila. Si no hay turnos, la tabla muestra "Todavía no hay turnos cargados".
+`resources/views/turnos/index.blade.php`: el título **Turnos**, el botón **Nuevo turno** y una tabla con fecha (`d/m/Y`), hora (sin segundos), cliente (con link a su detalle), servicio, estado (badge de color) y acciones. En las acciones está **Ver** y, si el turno está pendiente, **Completar** y **Cancelar**. Los clientes se traen con `with('cliente')`, para no hacer una consulta por fila.
+
+Arriba de la tabla hay filtros, que se envían por GET (quedan en la URL):
+
+| Filtro | Valores | Qué hace |
+|--------|---------|----------|
+| `cuando` | `proximos` (por defecto), `pasados`, `todos` | Próximos: de hoy en adelante, del más cercano al más lejano. Pasados: antes de hoy, del más reciente al más viejo. Todos: del más nuevo al más viejo |
+| `fecha` | una fecha | Solo los turnos de ese día, por hora. Tiene prioridad sobre `cuando` |
+| `estado` | `pendiente`, `completado`, `cancelado` | Solo los turnos en ese estado |
+
+Los filtros se validan en el controlador: un valor que no está en la lista vuelve con error. El botón **Limpiar** saca todos los filtros. Si ningún turno coincide, la tabla muestra "No hay turnos con estos filtros".
+
+La tabla muestra 15 turnos por página, y los links de página conservan los filtros (`withQueryString()`).
+
+#### Turnos de hoy
+
+`resources/views/turnos/hoy.blade.php` (`turnos.hoy`, link **Hoy** del navbar) es la pantalla de trabajo del día: la fecha de hoy en castellano ("Sábado 28 de noviembre"), un resumen con cuántos turnos hay pendientes, completados y cancelados, y la tabla de los turnos de hoy ordenados por hora, con el teléfono del cliente, las notas y los botones Completar y Cancelar.
 
 #### Formulario (crear y editar)
 
@@ -267,6 +288,13 @@ Un turno cancelado deja la hora libre. `UpdateTurnoRequest` le agrega `->ignore(
 `resources/views/turnos/show.blade.php`: fecha, hora, badge del estado, cliente (con link y teléfono), servicio y notas. Abajo, los botones **Completar** y **Cancelar** (si está pendiente), **Editar** (si está pendiente), **Volver** y **Borrar** (con confirmación).
 
 Los botones Completar y Cancelar están en el parcial `turnos/_acciones_estado.blade.php`, que se usa en el listado y en el detalle. Cada uno es un formulario chico con `@method('PATCH')`, y Cancelar pide confirmación.
+
+### Paginación en castellano
+
+`AppServiceProvider` llama a `Paginator::useBootstrapFive()`, para que los links de página usen las clases de Bootstrap 5. Los textos de la paginación vienen en inglés con Laravel. Las traducciones están en:
+
+- `lang/es/pagination.php`: "Anterior" y "Siguiente".
+- `lang/es.json`: "Mostrando 1 a 15 de 40 resultados".
 
 ### Alertas (mensajes flash)
 
