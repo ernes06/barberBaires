@@ -58,6 +58,10 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Borrar un cliente con turnos: el controlador lo frena con `$cliente->turnos()->exists()` y `back()->with('error', ...)`, y la base lo frena también con `restrictOnDelete`.
 - Formularios compartidos en un partial `_form.blade.php` (con `old('campo', $valorActual)`).
 - Evitar N+1 con `with()` (por ejemplo, `Turno::with('cliente')`).
+- Turnos superpuestos: `Rule::unique('turnos', 'hora')` con `whereDate('fecha', ...)` y estado distinto de `cancelado` (`whereDate` y no `where`, para que funcione también en SQLite, la base de los tests).
+- Acciones que no son CRUD (cancelar, completar, hoy) van como rutas extra **antes** del `Route::resource`.
+- Todo pide login (grupo `auth` en `routes/web.php`); `/login` y su POST van en el grupo `guest`. Login propio en `LoginController`, sin Breeze ni npm, con límite de 5 intentos por minuto (`RateLimiter`).
+- Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
 - Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
 - Estilo: comillas simples, espacio después de coma, indentación consistente (se formateará con Pint en la Fase 8).
 - Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. El seeder crea 15 clientes con 1 a 3 turnos cada uno.
@@ -104,10 +108,10 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Paginación
 - [x] Badges de color por estado
 
-**Fase 6: Login** (opcional)
-- [ ] Login del barbero, rutas protegidas y usuario de prueba
+**Fase 6: Login** (opcional) ✅
+- [x] Login del barbero, rutas protegidas y usuario de prueba (`barbero@barberbaires.test` / `password`)
 
-**Fase 7: Diseño**
+**Fase 7: Diseño** ← estás acá
 - [ ] Aplicar la identidad visual en todas las pantallas
 - [ ] Inicio con más presencia (portada, resumen del día)
 - [ ] Revisar consistencia de listados, formularios y tarjetas

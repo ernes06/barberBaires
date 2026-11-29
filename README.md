@@ -13,8 +13,10 @@ Sistema de gestión de turnos para una barbería, hecho con Laravel.
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 ```
+
+`--seed` carga datos de prueba y el usuario para entrar (ver [Login](#login)).
 
 ## Base de datos
 
@@ -318,6 +320,39 @@ return redirect()->route('clientes.index')->with('success', 'Cliente creado corr
 return back()->with('error', 'No se pudo cancelar el turno');
 ```
 
+## Login
+
+Todo el sistema pide haber iniciado sesión: las rutas están dentro de un grupo con el middleware `auth`. Si alguien entra sin sesión a cualquier página, Laravel lo manda a `/login` (la ruta con nombre `login`). No hay registro de usuarios: el sistema es para el barbero, y el usuario se crea con el seeder.
+
+**Usuario de prueba:** `barbero@barberbaires.test` / `password`.
+
+| Ruta | Nombre | Middleware | Qué hace |
+|------|--------|------------|----------|
+| `GET /login` | `login` | `guest` | Formulario de login |
+| `POST /login` | `login.store` | `guest` | Inicia la sesión |
+| `POST /logout` | `logout` | `auth` | Cierra la sesión |
+
+El middleware `guest` hace que, si ya iniciaste sesión, `/login` te mande al inicio.
+
+`LoginController` (`app/Http/Controllers/LoginController.php`):
+
+- **`store`** valida el email y la contraseña (con mensajes en castellano) y los prueba con `Auth::attempt()`. Si el usuario tildó **Recordarme**, la sesión dura aunque cierre el navegador. Si los datos son correctos:
+  - Regenera la sesión (`session()->regenerate()`), para evitar la fijación de sesión.
+  - Redirige con `redirect()->intended(...)`: vuelve a la página que se quería ver antes del login o, si no había ninguna, va a **Turnos de hoy**.
+- Si los datos no son correctos, muestra "El email o la contraseña no son correctos." No dice cuál de los dos falló, para no dar pistas sobre qué emails existen.
+- **Límite de intentos:** con `RateLimiter`, después de 5 intentos fallidos con el mismo email desde la misma IP, el login se bloquea un minuto ("Demasiados intentos. Probá de nuevo en N segundos."). Un login correcto reinicia la cuenta.
+- **`destroy`** (Salir) cierra la sesión, la invalida, regenera el token CSRF y vuelve al login con el mensaje "Cerraste la sesión.". Es un `POST` con `@csrf`, no un link: así otra página no puede cerrarte la sesión con un simple link.
+
+La vista es `resources/views/auth/login.blade.php`, una card centrada con el layout principal. El navbar muestra los links y, a la derecha, el nombre del usuario y el botón **Salir** solo con la sesión iniciada (`@auth`). En el login se ve solo la marca.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Usan SQLite en memoria (lo configura `phpunit.xml`), así que no tocan la base `barberia`. Por ahora, `tests/Feature/ExampleTest.php` comprueba que sin sesión el inicio manda al login y que con sesión carga.
+
 ## Datos de prueba (factories y seeders)
 
 Los datos falsos salen en castellano argentino porque `.env` tiene `APP_FAKER_LOCALE=es_AR`.
@@ -346,4 +381,4 @@ Turno::factory()->for($cliente)->completado()->create();
 1. **`ClienteSeeder`:** crea 20 clientes.
 2. **`TurnoSeeder`:** a cada cliente le crea entre 1 y 4 turnos. Los turnos de días pasados quedan `completado` o `cancelado` (dos de cada tres completados), y los de hoy en adelante quedan `pendiente`.
 
-Además crea el usuario `test@example.com` que viene con Laravel.
+Además crea el usuario de prueba para entrar al sistema: **`barbero@barberbaires.test`**, contraseña **`password`**.

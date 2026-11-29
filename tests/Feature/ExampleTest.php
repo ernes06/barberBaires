@@ -2,18 +2,27 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    /**
+     * Sin sesión, el inicio manda al login.
+     */
+    public function test_sin_sesion_redirige_al_login(): void
+    {
+        $this->get('/')->assertRedirect(route('login'));
+    }
+
+    /**
+     * Con sesión, el inicio carga.
+     */
+    public function test_con_sesion_el_inicio_carga(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/')->assertOk();
     }
 }
