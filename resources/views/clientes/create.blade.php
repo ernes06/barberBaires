@@ -1,18 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'Nuevo cliente')
+@section('title', 'Nuevo cliente | BarberBaires')
 
 @section('content')
-    <h1 class="my-4">Nuevo cliente</h1>
+    <div class="clientes-encabezado angosto">
+        <div>
+            <p class="eyebrow mb-1"><a href="{{ route('clientes.index') }}">Clientes</a></p>
+            <h1 class="titulo-pantalla">Nuevo cliente</h1>
+        </div>
+    </div>
 
-    <form action="{{ route('clientes.store') }}" method="POST">
+    <form action="{{ route('clientes.store') }}" method="POST" class="panel-form">
         @csrf
 
         @include('clientes._form')
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-dark">Guardar</button>
-            <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <div class="panel-form-pie">
+            <a href="{{ route('clientes.index') }}" class="btn-bb btn-bb-linea">Cancelar</a>
+            <button type="submit" class="btn-bb btn-bb-primario">Guardar cliente</button>
         </div>
     </form>
 @endsection

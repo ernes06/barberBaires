@@ -19,6 +19,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
+    // van antes del resource, por el mismo motivo que turnos/hoy
+    Route::get('clientes/exportar', [ClienteController::class, 'exportar'])->name('clientes.exportar');
+    Route::get('clientes/importar', [ClienteController::class, 'importarForm'])->name('clientes.importar');
+    Route::post('clientes/importar', [ClienteController::class, 'importar'])->name('clientes.importar.store');
     Route::resource('clientes', ClienteController::class);
 
     // va antes del resource: si no, "hoy" se tomaría como el id de un turno (turnos/{turno})

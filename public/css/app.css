@@ -403,12 +403,30 @@ body {
     gap: 16px;
     margin-bottom: 32px;
 }
-.clientes-totales {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink-muted);
+/* pestañas en una caja clara (Todos / Frecuentes / Inactivos) */
+.segmentos {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
 }
-.clientes-totales .numero { font-size: 22px; color: var(--ink); }
+.segmentos a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 18px;
+    font: 600 15px/1 var(--font-text);
+    color: var(--ink);
+    text-decoration: none;
+}
+.segmentos a:hover { background: var(--surface-hover); }
+.segmentos a[aria-current="page"] { background: var(--ink); color: var(--ink-on-dark); }
+
+.clientes-totales { margin: 0; font-size: 14px; color: var(--ink-3); text-align: right; }
+.clientes-totales div { display: flex; justify-content: flex-end; gap: 4px; }
+.clientes-totales dt { font-weight: 400; }
+.clientes-totales dd { margin: 0; font-weight: 600; color: var(--ink); }
 
 .clientes-encabezado {
     display: flex;
@@ -418,6 +436,11 @@ body {
     gap: 16px;
     margin-bottom: 24px;
 }
+
+.clientes-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.clientes-titulo .titulo-pantalla { margin-right: 12px; }
+.filtro-barbero { display: flex; align-items: center; gap: 12px; }
+.filtro-barbero .form-select { width: auto; min-width: 120px; }
 
 .clientes-busqueda { color: var(--ink-3); margin-bottom: 16px; }
 .clientes-busqueda a { margin-left: 8px; font-weight: 600; }
@@ -432,9 +455,11 @@ body {
     color: var(--ink-on-dark);
     font: 800 16px/1 var(--font-display);
 }
+.iniciales-negro { background: var(--ink); }
+.iniciales-gris { background: var(--dark-3); }
+.iniciales-naranja { background: var(--orange); color: var(--ink); }
 .cliente-nombre { font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cliente-nombre:hover { text-decoration: underline; }
-.cliente-desde { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
 .cliente-visitas { font-size: 22px; }
 
 /* ---------- 10. Pantalla Hoy ---------- */
@@ -474,9 +499,11 @@ body {
 
 .aviso {
     padding: 12px 16px;
+    margin-bottom: 16px;
     background: var(--surface);
     border-left: 3px solid var(--ink);
 }
+.aviso-error { background: var(--bad-bg); border-left-color: var(--bad); color: var(--bad); }
 
 .agenda {
     display: grid;
@@ -615,7 +642,7 @@ body {
 }
 .ficha-datos dt { font: 500 13px/1.3 var(--font-text); color: var(--ink-muted); margin-bottom: 4px; }
 .ficha-datos dd { margin: 0; font-size: 16px; }
-.ficha-precio { font-size: 26px; }
+.ficha-datos .ficha-precio { font-size: 26px; line-height: 1.1; }
 .ficha-pie {
     justify-content: flex-start;
     padding: 16px 24px;
@@ -625,6 +652,19 @@ body {
 @media (max-width: 575.98px) {
     .ficha-datos { grid-template-columns: 1fr; }
 }
+
+.ficha-ancha { max-width: none; }
+.ficha-datos-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 767.98px) {
+    .ficha-datos-4 { grid-template-columns: 1fr 1fr; }
+}
+.ficha + .titulo-seccion,
+.titulo-seccion {
+    margin: 0 0 16px;
+    font: 900 36px/1 var(--font-display);
+    text-transform: uppercase;
+}
+.iniciales-grande { width: 72px; height: 72px; font-size: 32px; }
 
 .titulo-detalle {
     display: block;
