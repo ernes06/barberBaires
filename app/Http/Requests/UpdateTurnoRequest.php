@@ -8,8 +8,8 @@ namespace App\Http\Requests;
  */
 class UpdateTurnoRequest extends StoreTurnoRequest
 {
-    protected function horaLibre()
+    protected function turnoIgnorado()
     {
-        return parent::horaLibre()->ignore($this->route('turno'));
+        return $this->route('turno')->id;
     }
 }

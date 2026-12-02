@@ -9,7 +9,7 @@
     </form>
 
     <div class="usuario">
-        <span class="avatar" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 2)) }}</span>
+        <span class="avatar" aria-hidden="true">{{ collect(explode(' ', auth()->user()->name))->take(2)->map(fn ($parte) => mb_strtoupper(mb_substr($parte, 0, 1)))->implode('') }}</span>
         <div class="usuario-texto">
             <div class="usuario-nombre">{{ auth()->user()->name }}</div>
             <div class="usuario-rol">Barbero</div>

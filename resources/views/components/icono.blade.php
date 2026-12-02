@@ -35,6 +35,30 @@
         @case('mas')
             <path d="M5 12h14M12 5v14"/>
             @break
+        @case('izquierda')
+            <path d="m15 18-6-6 6-6"/>
+            @break
+        @case('derecha')
+            <path d="m9 18 6-6-6-6"/>
+            @break
+        @case('flecha')
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+            @break
+        @case('flecha-izquierda')
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+            @break
+        @case('tijera')
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+            @break
+        @case('cerrar')
+            <path d="M18 6 6 18M6 6l12 12"/>
+            @break
+        @case('subir')
+            <path d="M12 15V3M7 8l5-5 5 5M3 15v6h18v-6"/>
+            @break
+        @case('bajar')
+            <path d="M12 3v12M7 10l5 5 5-5M3 15v6h18v-6"/>
+            @break
         @case('salir')
             <path d="M9 21H3V3h6M16 17l5-5-5-5M21 12H9"/>
             @break

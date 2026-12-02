@@ -194,6 +194,8 @@ body {
     gap: 6px;
     padding: 3px 10px;
     font: 600 13px/1.4 var(--font-text);
+    letter-spacing: .5px;
+    text-transform: uppercase;
     border: 1px solid transparent;
     white-space: nowrap;
 }
@@ -388,6 +390,7 @@ body {
     .panel-topbar { gap: 12px; }
     .usuario-texto { display: none; }
     .titulo-pantalla { font-size: 44px; }
+    .titulo-hoy { font-size: 52px; }
 }
 
 /* ---------- 9. Pantalla Clientes ---------- */
@@ -434,7 +437,209 @@ body {
 .cliente-desde { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
 .cliente-visitas { font-size: 22px; }
 
-/* ---------- 10. Varios de Bootstrap ---------- */
+/* ---------- 10. Pantalla Hoy ---------- */
+
+.hoy-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--ink);
+}
+.hoy-fecha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.titulo-hoy {
+    margin: 0;
+    font: 900 72px/.95 var(--font-display);
+    text-transform: uppercase;
+}
+.titulo-hoy-numero { color: var(--orange-text); }
+.hoy-volver { font-weight: 600; font-size: 14px; }
+.hoy-acciones { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.hoy-resumen { margin: 0; font-size: 14px; color: var(--ink-3); }
+
+.btn-flecha {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+}
+.btn-flecha:hover { background: var(--ink); color: var(--ink-on-dark); }
+
+.hoy-chips { margin: 16px 0 24px; }
+
+.aviso {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-left: 3px solid var(--ink);
+}
+
+.agenda {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+.agenda-columna { display: flex; flex-direction: column; gap: 8px; }
+.agenda-cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--ink);
+    color: var(--ink-on-dark);
+}
+.agenda-cabecera h2 {
+    margin: 0;
+    font: 900 36px/1 var(--font-display);
+    text-transform: uppercase;
+}
+.agenda-cabecera span { font-size: 13px; color: var(--ink-on-dark-muted); }
+
+.tarjeta-turno { padding: 16px; background: var(--surface); }
+.tarjeta-turno.resuelto { opacity: .7; }
+.tarjeta-turno-arriba { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tarjeta-turno-hora { font-size: 40px; line-height: 1; }
+.tarjeta-turno-cliente {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.tarjeta-turno-cliente:hover { text-decoration: underline; }
+.tarjeta-turno-servicio { font-size: 14px; color: var(--ink-muted); }
+.tarjeta-turno-botones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+.tarjeta-turno-botones .btn-bb { width: 100%; }
+
+.agenda-libre,
+.agenda-vacia {
+    margin: 0;
+    padding: 16px;
+    border: 1.5px dashed var(--line-field);
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-3);
+}
+
+/* ---------- 11. Pantalla Turnos ---------- */
+
+.franja-filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 16px 20px 20px;
+    margin-bottom: 24px;
+    background: var(--surface);
+}
+@media (max-width: 767.98px) {
+    .franja-filtros { grid-template-columns: 1fr 1fr; }
+    .franja-filtros .filtro-ancho { grid-column: 1 / -1; }
+}
+
+.celda-hora { font-size: 26px; text-decoration: none; }
+.celda-hora:hover { text-decoration: underline; }
+.celda-precio { font-size: 22px; }
+
+/* pie de los listados */
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+}
+.paginacion-texto { margin: 0; font-size: 14px; color: var(--ink-muted); }
+.paginacion-botones { display: flex; align-items: center; gap: 12px; }
+.paginacion-pagina { font-size: 14px; color: var(--ink-muted); }
+.paginacion [aria-disabled="true"] { opacity: .35; pointer-events: none; }
+
+/* ---------- 12. Formularios y fichas de detalle ---------- */
+
+.eyebrow a { color: inherit; }
+
+/* encabezado alineado con un formulario o una ficha */
+.angosto { max-width: 860px; }
+
+.panel-form,
+.ficha {
+    max-width: 860px;
+    background: var(--surface);
+    border: 1px solid var(--ink);
+}
+.panel-form { padding: 24px; }
+
+.form-grilla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.form-campo-ancho,
+.ficha-ancho { grid-column: 1 / -1; }
+@media (max-width: 575.98px) {
+    .form-grilla { grid-template-columns: 1fr; }
+}
+
+.panel-form-pie,
+.ficha-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.panel-form-pie {
+    margin: 24px -24px -24px;
+    padding: 16px 24px;
+    background: var(--surface-hover);
+    border-top: 1px solid var(--line);
+}
+
+.ficha-datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 32px;
+    margin: 0;
+    padding: 24px;
+}
+.ficha-datos dt { font: 500 13px/1.3 var(--font-text); color: var(--ink-muted); margin-bottom: 4px; }
+.ficha-datos dd { margin: 0; font-size: 16px; }
+.ficha-precio { font-size: 26px; }
+.ficha-pie {
+    justify-content: flex-start;
+    padding: 16px 24px;
+    background: var(--surface-hover);
+    border-top: 1px solid var(--line);
+}
+@media (max-width: 575.98px) {
+    .ficha-datos { grid-template-columns: 1fr; }
+}
+
+.titulo-detalle {
+    display: block;
+    font-size: 32px;
+    color: var(--ink-3);
+}
+
+.volver { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
+.volver:hover { text-decoration: underline; }
+
+.invalid-feedback { font-size: 14px; color: var(--bad); }
+.form-control.is-invalid,
+.form-select.is-invalid { border-color: var(--bad); }
+
+/* ---------- 13. Varios de Bootstrap ---------- */
 
 .alert { border-width: 1px; }
 

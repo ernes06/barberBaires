@@ -1,79 +1,101 @@
 @extends('layouts.app')
 
-@section('title', 'Turnos')
+@section('title', 'Turnos | BarberBaires')
+
+@php
+    use App\Http\Controllers\TurnoController;
+    use App\Models\Turno;
+    use App\Support\Fecha;
+@endphp
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center my-4">
-        <h1 class="mb-0">Turnos</h1>
-        <a href="{{ route('turnos.create') }}" class="btn btn-dark">Nuevo turno</a>
+    <div class="clientes-encabezado">
+        <div>
+            <p class="eyebrow mb-1">{{ $titulo }}</p>
+            <h1 class="titulo-pantalla">Turnos</h1>
+        </div>
+        <a href="{{ route('turnos.create') }}" class="btn-bb btn-bb-primario">
+            <x-icono nombre="mas" /> Nuevo turno
+        </a>
     </div>
 
-    {{-- Filtros: se envían por GET, así quedan en la URL y la paginación los conserva --}}
-    <form action="{{ route('turnos.index') }}" method="GET" class="row g-2 align-items-end mb-4">
-        <div class="col-sm-6 col-lg-3">
-            <label for="cuando" class="form-label">Cuándo</label>
-            <select id="cuando" name="cuando" class="form-select">
-                <option value="proximos" @selected($cuando === 'proximos')>Próximos</option>
-                <option value="pasados" @selected($cuando === 'pasados')>Pasados</option>
-                <option value="todos" @selected($cuando === 'todos')>Todos</option>
+    {{-- Filtros: se envían por GET (quedan en la URL). Los select se aplican solos al cambiarlos. --}}
+    <form action="{{ route('turnos.index') }}" method="GET" class="franja-filtros">
+        <div class="filtro-ancho">
+            <label for="buscar" class="form-label">Cliente</label>
+            <input type="search" id="buscar" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Nombre">
+        </div>
+        <div>
+            <label for="periodo" class="form-label">Fecha</label>
+            <select id="periodo" name="periodo" class="form-select" onchange="this.form.requestSubmit()">
+                @foreach (TurnoController::PERIODOS as $clave => $nombre)
+                    <option value="{{ $clave }}" @selected($periodo === $clave)>{{ $nombre }}</option>
+                @endforeach
             </select>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <label for="fecha" class="form-label">Fecha puntual</label>
-            <input type="date" id="fecha" name="fecha" value="{{ request('fecha') }}" class="form-control">
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <label for="estado" class="form-label">Estado</label>
-            <select id="estado" name="estado" class="form-select">
+        <div>
+            <label for="barbero_id" class="form-label">Barbero</label>
+            <select id="barbero_id" name="barbero_id" class="form-select" onchange="this.form.requestSubmit()">
                 <option value="">Todos</option>
-                @foreach (App\Models\Turno::ESTADOS as $clave => $nombre)
+                @foreach ($barberos as $barbero)
+                    <option value="{{ $barbero->id }}" @selected(request('barbero_id') == $barbero->id)>{{ $barbero->nombreCorto() }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="">Todos</option>
+                @foreach (Turno::ESTADOS as $clave => $nombre)
                     <option value="{{ $clave }}" @selected(request('estado') === $clave)>{{ $nombre }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-sm-6 col-lg-3 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-dark">Filtrar</button>
-            <a href="{{ route('turnos.index') }}" class="btn btn-outline-secondary">Limpiar</a>
-        </div>
+        <button type="submit" class="visually-hidden-focusable btn-bb btn-bb-negro">Filtrar</button>
     </form>
 
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+    <div class="tabla-bb">
+        <table>
             <thead>
                 <tr>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Cliente</th>
-                    <th>Servicio</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hora</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Servicio</th>
+                    <th scope="col">Barbero</th>
+                    <th scope="col" class="text-end">Precio</th>
+                    <th scope="col">Estado</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($turnos as $turno)
                     <tr>
-                        <td>{{ $turno->fecha->format('d/m/Y') }}</td>
-                        <td>{{ $turno->horaCorta() }}</td>
+                        <td class="text-nowrap">{{ Fecha::corta($turno->fecha) }}</td>
                         <td>
-                            <a href="{{ route('clientes.show', $turno->cliente) }}">{{ $turno->cliente->nombre }}</a>
+                            <a href="{{ route('turnos.show', $turno) }}" class="numero celda-hora"
+                               aria-label="Ver turno de {{ $turno->cliente->nombre }} a las {{ $turno->horaCorta() }}">{{ $turno->horaCorta() }}</a>
                         </td>
-                        <td>{{ $turno->nombreServicio() }}</td>
-                        <td>
-                            <span class="badge {{ $turno->colorEstado() }}">{{ $turno->nombreEstado() }}</span>
-                        </td>
-                        <td class="text-nowrap">
-                            <a href="{{ route('turnos.show', $turno) }}" class="btn btn-sm btn-outline-dark">Ver</a>
-                            @include('turnos._acciones_estado')
-                        </td>
+                        <td><a href="{{ route('clientes.show', $turno->cliente) }}" class="cliente-nombre">{{ $turno->cliente->nombre }}</a></td>
+                        <td class="text-nowrap">{{ $turno->nombreServicio() }}</td>
+                        <td>{{ $turno->barbero?->nombreCorto() ?? '—' }}</td>
+                        <td class="text-end numero celda-precio text-nowrap">{{ $turno->precio() ? Turno::pesos($turno->precio()) : '—' }}</td>
+                        <td>@include('turnos._estado')</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-body-secondary py-4">No hay turnos con estos filtros</td>
+                        <td colspan="7" class="vacio">No hay turnos con estos filtros</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    {{ $turnos->links() }}
+    @include('partials.paginacion', [
+        'paginas' => $turnos,
+        'texto' => $turnos->total().' '.($turnos->total() === 1 ? 'turno' : 'turnos').match ($periodo) {
+            'hoy' => ' hoy',
+            'semana' => ' esta semana',
+            default => '',
+        },
+    ])
 @endsection

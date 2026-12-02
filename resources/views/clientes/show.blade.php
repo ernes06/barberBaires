@@ -55,7 +55,7 @@
                         <td>{{ $turno->horaCorta() }}</td>
                         <td>{{ $turno->nombreServicio() }}</td>
                         <td>
-                            <span class="badge {{ $turno->colorEstado() }}">{{ $turno->nombreEstado() }}</span>
+                            @include('turnos._estado')
                         </td>
                         <td>
                             <a href="{{ route('turnos.show', $turno) }}" class="btn btn-sm btn-outline-dark">Ver</a>

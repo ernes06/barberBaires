@@ -25,5 +25,6 @@ Route::middleware('auth')->group(function () {
     Route::get('turnos/hoy', [TurnoController::class, 'hoy'])->name('turnos.hoy');
     Route::patch('turnos/{turno}/cancelar', [TurnoController::class, 'cancelar'])->name('turnos.cancelar');
     Route::patch('turnos/{turno}/completar', [TurnoController::class, 'completar'])->name('turnos.completar');
+    Route::patch('turnos/{turno}/ausente', [TurnoController::class, 'ausente'])->name('turnos.ausente');
     Route::resource('turnos', TurnoController::class);
 });

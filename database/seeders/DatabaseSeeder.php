@@ -19,11 +19,12 @@ class DatabaseSeeder extends Seeder
 
         // usuario de prueba para entrar al sistema (contraseña: password)
         User::factory()->create([
-            'name' => 'Barbero',
+            'name' => 'Lucas Ferreyra',
             'email' => 'barbero@barberbaires.test',
         ]);
 
         $this->call([
+            BarberoSeeder::class,
             ClienteSeeder::class,
             TurnoSeeder::class,
         ]);
