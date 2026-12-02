@@ -43,11 +43,17 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 
 **clientes**: `id`, `nombre` (obligatorio), `telefono` (obligatorio, máx. 20), `email` (opcional, único a nivel validación), timestamps.
 
-**turnos**: `id`, `cliente_id` (FK a clientes con **`restrictOnDelete`**), `fecha` (date), `hora` (time), `servicio` (enum), `estado` (enum: `pendiente` por defecto, `completado`, `cancelado`), `notas` (opcional), timestamps.
+**barberos**: `id`, `nombre`, `especialidad` (opcional), timestamps.
 
-- Servicios: `corte`, `barba`, `corte_barba` y `color` (verificar que coincidan migración, factory, validación y vistas).
-- Relación: `Cliente` **hasMany** `Turno`; `Turno` **belongsTo** `Cliente`.
-- `Turno` tiene cast `fecha => date` y los métodos `estaPendiente()` (devuelve bool), `cancelar()` y `completar()` (solo actúan si está pendiente).
+**turnos**: `id`, `cliente_id` (FK a clientes con **`restrictOnDelete`**), `barbero_id` (FK a barberos, nullable, `nullOnDelete`), `fecha` (date), `hora` (time), `servicio` (string), `estado` (string: `pendiente` por defecto, `completado`, `ausente`, `cancelado`), `notas` (opcional), timestamps.
+
+- `servicio` y `estado` empezaron como enum y se pasaron a string: los valores válidos viven en el modelo (`Turno::SERVICIOS`, `Turno::ESTADOS`) y los controla la validación.
+- Servicios (con nombre, detalle, duración y precio en `Turno::SERVICIOS`): `corte`, `fade`, `fade_diseno`, `barba`, `corte_barba`, `cejas`.
+- `completado` se muestra como **"Atendido"**.
+- Horario: martes a sábado, 9:30 a 20:00 (`Turno::APERTURA`, `CIERRE`, `DIAS_ABIERTO`, `HORARIOS`).
+- Relaciones: `Cliente` hasMany `Turno` (más `proximoTurno()` y `ultimoTurno()`); `Barbero` hasMany `Turno`; `Turno` belongsTo `Cliente` y `Barbero`.
+- `Turno` tiene cast `fecha => date`, los métodos `estaPendiente()`, `cancelar()`, `completar()` y `marcarAusente()` (solo actúan si está pendiente) y `Turno::ocupado(...)`, que detecta superposiciones según la duración de cada servicio.
+- `Cliente` tiene los scopes `frecuentes()` (10+ visitas), `activos()` e `inactivos()` (sin turnos en 90 días).
 
 ## Decisiones y convenciones
 
@@ -58,14 +64,16 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Borrar un cliente con turnos: el controlador lo frena con `$cliente->turnos()->exists()` y `back()->with('error', ...)`, y la base lo frena también con `restrictOnDelete`.
 - Formularios compartidos en un partial `_form.blade.php` (con `old('campo', $valorActual)`).
 - Evitar N+1 con `with()` (por ejemplo, `Turno::with('cliente')`).
-- Turnos superpuestos: `Rule::unique('turnos', 'hora')` con `whereDate('fecha', ...)` y estado distinto de `cancelado` (`whereDate` y no `where`, para que funcione también en SQLite, la base de los tests).
-- Acciones que no son CRUD (cancelar, completar, hoy) van como rutas extra **antes** del `Route::resource`.
-- Todo pide login (grupo `auth` en `routes/web.php`); `/login` y su POST van en el grupo `guest`. Login propio en `LoginController`, sin Breeze ni npm, con límite de 5 intentos por minuto (`RateLimiter`).
+- Turnos superpuestos: `Turno::ocupado($fecha, $hora, $duracion, $barberoId, $ignorarId)`, llamado desde el `after()` de los Form Requests (`StoreTurnoRequest`, `UpdateTurnoRequest`, `ReservaRequest`). Compara intervalos en minutos por barbero, así un servicio de 45 min bloquea el horario siguiente. Usar `whereDate` y no `where` con fechas (en SQLite, la base de los tests, la fecha se guarda con hora).
+- Acciones que no son CRUD (cancelar, completar, ausente, hoy, exportar, importar) van como rutas extra **antes** del `Route::resource`.
+- Sitio público (`SitioController`: home `/`, `/reservar`, confirmación) sin login, con su layout `layouts/sitio`. Datos de la barbería en `config/barberia.php`.
+- El panel pide login (grupo `auth` en `routes/web.php`); `/login` y su POST van en el grupo `guest`. Login propio en `LoginController`, sin Breeze ni npm, con límite de 5 intentos por minuto (`RateLimiter`). Ya logueado, `/login` lleva a `turnos.hoy` (`redirectUsersTo` en `bootstrap/app.php`).
+- Nunca llamar a un método del modelo igual que una columna (por eso `Turno::horaDesdeMinutos()` y no `hora()`): Eloquent lo confunde con una relación.
 - Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
-- Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal.
+- Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal. Capturas de referencia en `capturas/`. Fechas cortas en castellano con `App\Support\Fecha`.
 - Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
 - Estilo: comillas simples, espacio después de coma, indentación consistente (se formateará con Pint en la Fase 8).
-- Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. El seeder crea 15 clientes con 1 a 3 turnos cada uno.
+- Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. Los seeders crean 3 barberos, 40 clientes y una agenda realista de unos 500 turnos sin superposiciones (60 días atrás a 3 semanas adelante), con 6 clientes inactivos y 4 nuevos del mes.
 
 ## Roadmap
 
@@ -112,13 +120,20 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 **Fase 6: Login** (opcional) ✅
 - [x] Login del barbero, rutas protegidas y usuario de prueba (`barbero@barberbaires.test` / `password`)
 
-**Fase 7: Diseño** ← estás acá
-- [ ] Aplicar la identidad visual en todas las pantallas (según `DESIGN.md`): ✔ tokens en `public/css/app.css`, ✔ marco del panel, ✔ Clientes · falta Hoy, Turnos, formularios y detalles
-- [ ] Inicio con más presencia (portada, resumen del día)
-- [ ] Revisar consistencia de listados, formularios y tarjetas
-- [ ] Probar en celular
+**Fase 7: Diseño** ✅ (falta probar en un celular real)
+- [x] Aplicar la identidad visual en todas las pantallas (según `DESIGN.md` y `capturas/`): tokens, marco del panel, Hoy, Turnos, Clientes, formularios, detalles y login
+- [x] Inicio con más presencia: home pública (servicios, equipo, dónde estamos) y reserva online
+- [x] Revisar consistencia de listados, formularios y tarjetas
+- [ ] Probar en celular (revisado con capturas a 390 px; falta un celular real)
 
-**Fase 8: Calidad**
+**Extras que pidió el diseño** ✅
+- [x] Barberos (tabla, relación con turnos, agenda por barbero)
+- [x] Servicios con precio y duración; superposición según la duración
+- [x] Estado "ausente"; clientes activos/inactivos
+- [x] Importar clientes desde CSV y exportar para Excel
+- [x] Reserva online pública con asignación del primer barbero libre
+
+**Fase 8: Calidad** ← estás acá
 - [ ] Formatear con Pint
 - [ ] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos)
 
@@ -127,4 +142,4 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [ ] Descripción y etiquetas del repo
 - [ ] Demo online (opcional)
 
-**Versión 2:** barberos, servicios con precio y duración, calendario semanal, recordatorios por email.
+**Versión 2:** varios servicios en una misma reserva, feriados, calendario semanal, recordatorios por email/WhatsApp, fotos reales del local y del equipo.
