@@ -11,18 +11,26 @@ class ExampleTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Sin sesión, el inicio manda al login.
+     * La home es pública.
      */
-    public function test_sin_sesion_redirige_al_login(): void
+    public function test_la_home_es_publica(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')->assertOk()->assertSee('Acceso barberos');
     }
 
     /**
-     * Con sesión, el inicio carga.
+     * Sin sesión, el panel manda al login.
      */
-    public function test_con_sesion_el_inicio_carga(): void
+    public function test_sin_sesion_el_panel_redirige_al_login(): void
     {
-        $this->actingAs(User::factory()->create())->get('/')->assertOk();
+        $this->get('/turnos/hoy')->assertRedirect(route('login'));
+    }
+
+    /**
+     * Con sesión, el panel carga.
+     */
+    public function test_con_sesion_el_panel_carga(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/turnos/hoy')->assertOk();
     }
 }

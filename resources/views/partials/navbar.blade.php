@@ -1,6 +1,6 @@
 {{-- Barra superior del panel: logo, buscador de clientes y usuario. Solo se muestra con la sesión iniciada. --}}
 <header class="panel-topbar">
-    <a class="logo" href="{{ route('inicio') }}">Barber<br><span>Baires</span></a>
+    <a class="logo" href="{{ route('turnos.hoy') }}">Barber<br><span>Baires</span></a>
 
     <form action="{{ route('clientes.index') }}" method="GET" class="buscador-oscuro" role="search">
         <x-icono nombre="buscar" />

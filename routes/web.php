@@ -2,8 +2,16 @@
 
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\SitioController;
 use App\Http\Controllers\TurnoController;
 use Illuminate\Support\Facades\Route;
+
+// sitio público: cualquiera puede verlo, con o sin sesión
+Route::get('/', [SitioController::class, 'home'])->name('inicio');
+Route::get('reservar', [SitioController::class, 'reservar'])->name('reserva');
+// como máximo 10 reservas por minuto desde la misma IP, para frenar el spam
+Route::post('reservar', [SitioController::class, 'guardarReserva'])->middleware('throttle:10,1')->name('reserva.store');
+Route::get('reservar/confirmado', [SitioController::class, 'confirmada'])->name('reserva.confirmada');
 
 // solo para quien no inició sesión
 Route::middleware('guest')->group(function () {
@@ -11,12 +19,8 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [LoginController::class, 'store'])->name('login.store');
 });
 
-// todo lo demás pide haber iniciado sesión
+// el panel de la barbería pide haber iniciado sesión
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return view('inicio');
-    })->name('inicio');
-
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     // van antes del resource, por el mismo motivo que turnos/hoy

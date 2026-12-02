@@ -15,25 +15,18 @@
     <title>@yield('title', 'BarberBaires')</title>
 </head>
 
+{{-- Layout del panel (todas sus rutas piden login): barra superior y menú lateral negros --}}
 <body>
-    @auth
-        {{-- marco del panel: barra superior y menú lateral negros --}}
-        @include('partials.navbar')
+    @include('partials.navbar')
 
-        <div class="panel">
-            @include('partials.menu')
+    <div class="panel">
+        @include('partials.menu')
 
-            <main class="panel-contenido">
-                @include('partials.alertas')
-                @yield('content')
-            </main>
-        </div>
-    @else
-        <main class="container">
+        <main class="panel-contenido">
             @include('partials.alertas')
             @yield('content')
         </main>
-    @endauth
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"

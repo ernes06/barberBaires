@@ -1,45 +1,47 @@
-@extends('layouts.app')
+@extends('layouts.sitio')
 
-@section('title', 'Ingresar | BarberBaires')
+@section('title', 'Acceso barberos | '.config('barberia.nombre'))
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-sm-10 col-md-6 col-lg-4">
-            <div class="card my-5">
-                <div class="card-body p-4">
-                    <h1 class="h3 mb-4 text-center">Ingresar</h1>
+    <div class="reserva-fondo">
+        <div class="login">
+            <a href="{{ route('inicio') }}" class="home-logo login-logo">Barber<br>Baires</a>
 
-                    <form action="{{ route('login.store') }}" method="POST">
-                        @csrf
+            @include('partials.alertas')
 
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username"
-                                   class="form-control @error('email') is-invalid @enderror" required autofocus>
-                            @error('email')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <form action="{{ route('login.store') }}" method="POST" class="reserva login-caja">
+                @csrf
 
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Contraseña</label>
-                            <input type="password" id="password" name="password" autocomplete="current-password"
-                                   class="form-control @error('password') is-invalid @enderror" required>
-                            @error('password')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                <h1 class="reserva-titulo">Acceso barberos</h1>
 
-                        <div class="form-check mb-3">
-                            <input type="checkbox" id="recordarme" name="recordarme" value="1" class="form-check-input"
-                                   @checked(old('recordarme'))>
-                            <label for="recordarme" class="form-check-label">Recordarme</label>
-                        </div>
-
-                        <button type="submit" class="btn btn-dark w-100">Ingresar</button>
-                    </form>
+                <div>
+                    <label for="email" class="reserva-label">Email</label>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username"
+                           class="form-control @error('email') is-invalid @enderror" required autofocus>
+                    @error('email')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
-            </div>
+
+                <div>
+                    <label for="password" class="reserva-label">Contraseña</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
+                           class="form-control @error('password') is-invalid @enderror" required>
+                    @error('password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-check">
+                    <input type="checkbox" id="recordarme" name="recordarme" value="1" class="form-check-input"
+                           @checked(old('recordarme'))>
+                    <label for="recordarme" class="form-check-label">Recordarme</label>
+                </div>
+
+                <button type="submit" class="btn-bb btn-bb-primario btn-bb-grande w-100">Ingresar</button>
+            </form>
+
+            <a href="{{ route('inicio') }}" class="volver"><x-icono nombre="flecha-izquierda" /> Volver al sitio</a>
         </div>
     </div>
 @endsection

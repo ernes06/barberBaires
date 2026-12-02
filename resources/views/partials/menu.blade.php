@@ -16,7 +16,7 @@
     <a href="{{ route('clientes.index') }}" @if ($enClientes) aria-current="page" @endif>
         <x-icono nombre="clientes" /> Clientes
     </a>
-    <a href="{{ route('inicio') }}" class="al-fondo" @if (request()->routeIs('inicio')) aria-current="page" @endif>
+    <a href="{{ route('inicio') }}" class="al-fondo">
         <x-icono nombre="sitio" /> Ver sitio
     </a>
 </nav>

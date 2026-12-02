@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // si ya iniciaste sesión y entrás a /login, vas al panel (y no a la home pública)
+        $middleware->redirectUsersTo(fn () => route('turnos.hoy'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
