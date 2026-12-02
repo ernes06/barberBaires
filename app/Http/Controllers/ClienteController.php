@@ -16,9 +16,16 @@ class ClienteController extends Controller
     public function index(Request $request)
     {
         $buscar = $request->query('buscar');
+        $pestana = $request->query('pestana') === 'frecuentes' ? 'frecuentes' : 'todos';
 
         $clientes = Cliente::query()
             ->with('proximoTurno')
+            ->withCount(['turnos as visitas' => function ($query) {
+                $query->where('estado', 'completado');
+            }])
+            ->when($pestana === 'frecuentes', function ($query) {
+                $query->frecuentes();
+            })
             ->when($buscar, function ($query, $buscar) {
                 // entre paréntesis, para que los orWhere no se mezclen con otras condiciones
                 $query->where(function ($query) use ($buscar) {
@@ -31,7 +38,14 @@ class ClienteController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('clientes.index', compact('clientes'));
+        // números de la cabecera y de las pestañas (sin contar la búsqueda)
+        $totales = [
+            'todos' => Cliente::count(),
+            'frecuentes' => Cliente::query()->frecuentes()->count(),
+            'nuevos_del_mes' => Cliente::where('created_at', '>=', now()->startOfMonth())->count(),
+        ];
+
+        return view('clientes.index', compact('clientes', 'pestana', 'totales'));
     }
     /**
      * Show the form for creating a new resource.

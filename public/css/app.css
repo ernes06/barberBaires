@@ -1,0 +1,456 @@
+/*
+ * Barber Baires: identidad visual (ver DESIGN.md).
+ * Se carga después de Bootstrap: define los tokens y pisa lo que haga falta.
+ */
+
+/* ---------- 1. Tokens ---------- */
+
+:root {
+    /* fondos */
+    --bg: #E3E2DE;
+    --surface: #F5F4F1;
+    --surface-hover: #EDECE8;
+    --surface-muted: #D9D8D3;
+    --field: #FFFFFF;
+
+    /* texto */
+    --ink: #141414;
+    --ink-2: #2C2B29;
+    --ink-3: #3A3936;
+    --ink-muted: #5A5955;
+    --ink-on-dark: #E3E2DE;
+    --ink-on-dark-muted: #B8B6B0;
+
+    /* líneas */
+    --line: #C9C7C1;
+    --line-soft: #D9D8D3;
+    --line-field: #8A8883;
+
+    /* negros secundarios */
+    --dark-2: #2A2927;
+    --dark-3: #3A3936;
+
+    /* acento: solo para la acción principal */
+    --orange: #F2540A;
+    --orange-text: #D9480A;
+
+    /* estados */
+    --ok-bg: #DCE8DD;
+    --ok: #1E6B3A;
+    --bad-bg: #F5DEDA;
+    --bad: #A3261A;
+
+    /* tipografías */
+    --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    --font-text: 'Archivo', system-ui, sans-serif;
+
+    /* Bootstrap con nuestros tokens: sin bordes redondeados y con nuestras fuentes y colores */
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--ink);
+    --bs-body-font-family: var(--font-text);
+    --bs-body-font-size: 15px;
+    --bs-secondary-color: var(--ink-muted);
+    --bs-border-color: var(--line-field);
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-pill: 0;
+    --bs-link-color: var(--ink);
+    --bs-link-color-rgb: 20, 20, 20;
+    --bs-link-hover-color: var(--ink);
+    --bs-link-hover-color-rgb: 20, 20, 20;
+    --bs-focus-ring-color: rgba(242, 84, 10, .5);
+}
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-text);
+}
+
+/* foco de teclado visible en todo */
+:focus-visible,
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.form-control:focus,
+.form-select:focus { border-color: var(--ink); }
+
+/* ---------- 2. Tipografía ---------- */
+
+.display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: .95;
+}
+
+.titulo-pantalla {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 56px;
+    line-height: .95;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.eyebrow {
+    font: 600 13px/1.3 var(--font-text);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.numero {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 3. Botones ---------- */
+
+.btn-bb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    font: 600 14px/1 var(--font-text);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* principal: uno por pantalla */
+.btn-bb-primario {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--ink);
+    font: 800 20px/1 var(--font-display);
+    text-transform: uppercase;
+    padding: 0 20px;
+}
+.btn-bb-primario:hover { background: #E04B05; border-color: #E04B05; color: var(--ink); }
+
+.btn-bb-linea { background: transparent; color: var(--ink); }
+.btn-bb-linea:hover { background: var(--ink); color: var(--ink-on-dark); }
+
+.btn-bb-negro { background: var(--ink); color: var(--ink-on-dark); }
+.btn-bb-negro:hover { background: var(--dark-2); border-color: var(--dark-2); color: var(--ink-on-dark); }
+
+.btn-bb-chico { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+/* botón de solo ícono (operaciones de la tabla) */
+.btn-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+}
+.btn-icono:hover { background: var(--surface-muted); color: var(--ink); }
+.btn-icono-peligro:hover { background: var(--bad-bg); color: var(--bad); }
+
+.icono {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* Bootstrap: los botones que todavía usan sus clases, sin redondeo y con la tipografía nueva */
+.btn { font-family: var(--font-text); font-weight: 600; }
+.btn-dark { --bs-btn-bg: var(--ink); --bs-btn-border-color: var(--ink); }
+
+/* ---------- 4. Formularios ---------- */
+
+.form-control,
+.form-select {
+    min-height: 44px;
+    background-color: var(--field);
+    border: 1px solid var(--line-field);
+    font-size: 15px;
+}
+.form-label { font-weight: 600; font-size: 14px; }
+
+/* ---------- 5. Pills de estado ---------- */
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    font: 600 13px/1.4 var(--font-text);
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.pill-pendiente { border-color: var(--line-field); color: var(--ink-3); }
+.pill-ok { background: var(--ok-bg); color: var(--ok); }
+.pill-bad { background: var(--bad-bg); color: var(--bad); }
+.pill-apagado { background: var(--surface-muted); color: var(--ink-3); }
+
+/* ---------- 6. Tabla ---------- */
+
+.tabla-bb {
+    background: var(--surface);
+    overflow-x: auto;
+}
+.tabla-bb table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.tabla-bb th {
+    font: 500 13px/1.3 var(--font-text);
+    color: var(--ink-muted);
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+}
+.tabla-bb td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+}
+.tabla-bb tbody tr:hover { background: var(--surface-hover); }
+.tabla-bb tbody tr:last-child td { border-bottom: 0; }
+.tabla-bb .vacio { padding: 40px 12px; text-align: center; color: var(--ink-muted); }
+
+/* ---------- 7. Pestañas ---------- */
+
+.pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.pestana {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--ink);
+    font: 600 14px/1 var(--font-text);
+    color: var(--ink);
+    text-decoration: none;
+}
+.pestana:hover { background: var(--surface-hover); color: var(--ink); }
+.pestana[aria-current="page"] { background: var(--ink); color: var(--ink-on-dark); }
+.pestana .cuenta { font-weight: 500; opacity: .75; }
+
+/* ---------- 8. Marco del panel ---------- */
+
+.panel-topbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+    padding: 0 clamp(20px, 3vw, 40px) 0 0;
+    background: var(--ink);
+    color: var(--ink-on-dark);
+}
+
+.logo {
+    display: block;
+    width: 200px;
+    padding-left: 24px;
+    font: 900 20px/.9 var(--font-display);
+    text-transform: uppercase;
+    color: var(--ink-on-dark);
+    text-decoration: none;
+    flex-shrink: 0;
+}
+.logo:hover { color: var(--ink-on-dark); }
+.logo span { color: var(--orange); }
+
+.buscador-oscuro {
+    position: relative;
+    flex: 1;
+    min-width: 0; /* sin esto, el input no se achica y en celular desborda la barra */
+    max-width: 420px;
+}
+.buscador-oscuro .icono {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-on-dark-muted);
+    pointer-events: none;
+}
+.buscador-oscuro input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px 0 40px;
+    background: var(--dark-2);
+    border: 1px solid var(--dark-3);
+    color: var(--ink-on-dark);
+    font: 400 14px var(--font-text);
+}
+.buscador-oscuro input::placeholder { color: var(--ink-on-dark-muted); }
+
+.usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    font: 800 15px/1 var(--font-display);
+}
+.usuario-nombre { font: 600 14px/1.2 var(--font-text); }
+.usuario-rol { font: 400 12px/1.2 var(--font-text); color: var(--ink-on-dark-muted); }
+.usuario .btn-icono { color: var(--ink-on-dark-muted); }
+.usuario .btn-icono:hover { background: var(--dark-2); color: var(--ink-on-dark); }
+
+.panel {
+    display: flex;
+    min-height: calc(100vh - 64px);
+}
+
+.panel-menu {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    flex-shrink: 0;
+    padding: 16px 0;
+    background: var(--ink);
+}
+.panel-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 24px;
+    font: 600 15px/1 var(--font-text);
+    color: var(--ink-on-dark-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.panel-menu a:hover { background: var(--dark-2); color: var(--ink-on-dark); }
+.panel-menu a[aria-current="page"] { background: var(--dark-2); color: var(--ink-on-dark); }
+.panel-menu a[aria-current="page"] .icono { color: var(--orange); }
+.panel-menu .al-fondo { margin-top: auto; }
+
+.panel-contenido {
+    flex: 1;
+    min-width: 0;
+    padding: 32px clamp(20px, 3vw, 40px);
+}
+
+/* en pantallas grandes, la barra y el menú quedan fijos al hacer scroll (así "Ver sitio" siempre se ve) */
+@media (min-width: 768px) {
+    .panel-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .panel-menu {
+        position: sticky;
+        top: 64px;
+        height: calc(100vh - 64px);
+    }
+}
+
+/* en celular el menú se apila arriba del contenido */
+@media (max-width: 767.98px) {
+    .panel { flex-direction: column; }
+    .panel-menu {
+        flex-direction: row;
+        width: auto;
+        padding: 0;
+        overflow-x: auto;
+        border-top: 1px solid var(--dark-2);
+    }
+    .panel-menu a { padding: 0 16px; }
+    .panel-menu .al-fondo { margin-top: 0; margin-left: auto; }
+    .logo { width: auto; padding-left: 20px; }
+    .panel-topbar { gap: 12px; }
+    .usuario-texto { display: none; }
+    .titulo-pantalla { font-size: 44px; }
+}
+
+/* ---------- 9. Pantalla Clientes ---------- */
+
+.clientes-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+.clientes-totales {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+.clientes-totales .numero { font-size: 22px; color: var(--ink); }
+
+.clientes-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.clientes-busqueda { color: var(--ink-3); margin-bottom: 16px; }
+.clientes-busqueda a { margin-left: 8px; font-weight: 600; }
+
+.iniciales {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--dark-3);
+    color: var(--ink-on-dark);
+    font: 800 16px/1 var(--font-display);
+}
+.cliente-nombre { font-weight: 600; text-decoration: none; white-space: nowrap; }
+.cliente-nombre:hover { text-decoration: underline; }
+.cliente-desde { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
+.cliente-visitas { font-size: 22px; }
+
+/* ---------- 10. Varios de Bootstrap ---------- */
+
+.alert { border-width: 1px; }
+
+.pagination {
+    --bs-pagination-color: var(--ink);
+    --bs-pagination-bg: var(--surface);
+    --bs-pagination-border-color: var(--line);
+    --bs-pagination-hover-color: var(--ink);
+    --bs-pagination-hover-bg: var(--surface-hover);
+    --bs-pagination-active-bg: var(--ink);
+    --bs-pagination-active-border-color: var(--ink);
+    --bs-pagination-active-color: var(--ink-on-dark);
+    --bs-pagination-focus-box-shadow: none;
+    margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

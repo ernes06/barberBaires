@@ -62,6 +62,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Acciones que no son CRUD (cancelar, completar, hoy) van como rutas extra **antes** del `Route::resource`.
 - Todo pide login (grupo `auth` en `routes/web.php`); `/login` y su POST van en el grupo `guest`. Login propio en `LoginController`, sin Breeze ni npm, con límite de 5 intentos por minuto (`RateLimiter`).
 - Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
+- Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal.
 - Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
 - Estilo: comillas simples, espacio después de coma, indentación consistente (se formateará con Pint en la Fase 8).
 - Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. El seeder crea 15 clientes con 1 a 3 turnos cada uno.
@@ -112,7 +113,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Login del barbero, rutas protegidas y usuario de prueba (`barbero@barberbaires.test` / `password`)
 
 **Fase 7: Diseño** ← estás acá
-- [ ] Aplicar la identidad visual en todas las pantallas
+- [ ] Aplicar la identidad visual en todas las pantallas (según `DESIGN.md`): ✔ tokens en `public/css/app.css`, ✔ marco del panel, ✔ Clientes · falta Hoy, Turnos, formularios y detalles
 - [ ] Inicio con más presencia (portada, resumen del día)
 - [ ] Revisar consistencia de listados, formularios y tarjetas
 - [ ] Probar en celular

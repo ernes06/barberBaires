@@ -59,6 +59,8 @@ Las dos migraciones verifican en `down()` que la tabla exista antes de borrarla,
 - **Relaciones:**
   - `turnos()`: un cliente tiene muchos turnos (`hasMany`).
   - `proximoTurno()`: el turno pendiente más cercano, de hoy en adelante (`hasOne`, ordenado por fecha y hora). Si no tiene ninguno, es `null`.
+- **Clientes frecuentes:** la constante `VISITAS_FRECUENTE` (10) y el scope `frecuentes()`, que filtra los clientes con al menos 10 turnos completados: `Cliente::frecuentes()->get()`.
+- **`iniciales()`:** las iniciales del nombre, para el cuadrado de la tabla ("Lautaro Gómez" → "LG").
 
 ```php
 $cliente->turnos; // todos los turnos del cliente
@@ -107,14 +109,42 @@ La ruta `/` (con nombre `inicio`, en `routes/web.php`) muestra `resources/views/
 
 La vista `welcome.blade.php` que trae Laravel sigue en el proyecto, pero ya no la usa ninguna ruta.
 
+## Diseño
+
+La guía visual está en `DESIGN.md` (colores, tipografías, componentes y pantallas). Se aplica pantalla por pantalla: por ahora están rediseñados el **marco del panel** y la pantalla de **Clientes**. Las demás pantallas ya usan los colores, las fuentes y los bordes rectos, pero todavía conservan su estructura de Bootstrap.
+
+### Estilos (`public/css/app.css`)
+
+Un CSS propio, sin Vite ni npm, que el layout carga con `asset('css/app.css')` **después** de Bootstrap, para poder pisar sus estilos.
+
+- **Tokens:** los colores del `DESIGN.md` son variables CSS en `:root` (`--bg`, `--surface`, `--ink`, `--orange`, `--ok`, `--bad`, etc.), igual que las dos tipografías (`--font-display` y `--font-text`). Para cambiar un color, se cambia en un solo lugar.
+- **Bootstrap con nuestros tokens:** sus variables (`--bs-body-bg`, `--bs-border-radius`, etc.) apuntan a los tokens. Así, lo que todavía usa clases de Bootstrap también toma el fondo gris cálido, las fuentes nuevas y radio 0.
+- **Componentes:** `.btn-bb` con sus variantes `-primario` (naranja, uno por pantalla), `-linea`, `-negro` y `-chico`; `.btn-icono` para botones de solo ícono; `.pill-*` para los estados; `.tabla-bb`; `.pestana`; y las clases del marco del panel.
+- **Foco de teclado:** contorno naranja de 2 px en todo lo que se puede enfocar.
+
+Las tipografías **Big Shoulders Display** (títulos, números y botón principal) y **Archivo** (texto) se cargan desde Google Fonts en el layout.
+
+### Íconos (`<x-icono>`)
+
+`resources/views/components/icono.blade.php` es un componente Blade con íconos lineales estilo Lucide (trazo 1.8, puntas cuadradas):
+
+```blade
+<x-icono nombre="clientes" />
+```
+
+Nombres disponibles: `reloj`, `calendario`, `clientes`, `sitio`, `buscar`, `historial`, `editar`, `borrar`, `mas` y `salir`. Los íconos llevan `aria-hidden="true"`: lo que hace el botón lo dice su texto o su `aria-label`.
+
 ### Layout principal
 
-`resources/views/layouts/app.blade.php` es la plantilla base. Carga Bootstrap 5.3.8 desde el CDN de jsDelivr (CSS y JS), incluye el navbar, pone el contenido dentro de un `<main class="container">` y deja dos secciones para completar:
+`resources/views/layouts/app.blade.php` es la plantilla base. Carga Bootstrap 5.3.8 desde el CDN de jsDelivr, las tipografías de Google Fonts y `css/app.css`.
+
+- **Con la sesión iniciada** (`@auth`) arma el marco del panel: la barra superior, el menú lateral y el contenido.
+- **Sin sesión** (el login) muestra solo el contenido, centrado.
+
+Deja dos secciones para completar:
 
 - `title`: el título de la pestaña. Si no se define, queda `BarberBaires`.
 - `content`: el contenido de la página.
-
-Una vista que lo usa:
 
 ```blade
 @extends('layouts.app')
@@ -126,15 +156,19 @@ Una vista que lo usa:
 @endsection
 ```
 
-Como Bootstrap viene del CDN, no hace falta correr `npm run dev`, pero sí tener conexión a internet.
+Como Bootstrap y las fuentes vienen de un CDN, no hace falta correr `npm run dev`, pero sí tener conexión a internet.
 
-### Navbar
+### Marco del panel
 
-`resources/views/partials/navbar.blade.php` es la barra de navegación (navbar oscura de Bootstrap). El layout la incluye con `@include('partials.navbar')`.
-
-- Muestra la marca **BarberBaires** y los links **Inicio** (`inicio`), **Hoy** (`turnos.hoy`), **Turnos** (`turnos.index`) y **Clientes** (`clientes.index`). Los links se arman con `route()` a partir del nombre de la ruta, así que si cambia una URL en `routes/web.php` no hay que tocar el navbar.
-- Marca como activo el link de la sección en la que estás, también en sus subpáginas, con `request()->routeIs('turnos.*')`: `turnos.*` abarca `turnos.index`, `turnos.show`, `turnos.edit`, etc. Como `turnos.hoy` también entra en `turnos.*`, el link Turnos la excluye, para que no queden dos links activos.
-- En pantallas chicas los links se esconden en un menú hamburguesa (usa el JS de Bootstrap que carga el layout).
+- **Barra superior** (`partials/navbar.blade.php`), negra, de 64 px:
+  - El logo "BARBER / BAIRES", que lleva al inicio.
+  - Un buscador oscuro que busca clientes (envía `?buscar=` a `clientes.index`).
+  - El avatar naranja con las iniciales, el nombre y el rol del usuario.
+  - El botón para cerrar sesión: un `POST` a `logout`, con ícono y `aria-label`.
+- **Menú lateral** (`partials/menu.blade.php`), negro, de 200 px: **Hoy**, **Turnos**, **Clientes** y, al fondo, **Ver sitio** (el inicio).
+  - El link de la sección actual lleva `aria-current="page"`, y el CSS lo marca con fondo `--dark-2` y el ícono en naranja. Como `turnos.hoy` también entra en `turnos.*`, Turnos la excluye, para que no queden dos links activos.
+  - En pantallas grandes, la barra y el menú quedan fijos al hacer scroll.
+  - En celular, el menú se apila arriba del contenido, como una fila que se desliza.
 
 Las rutas de clientes y turnos se registran en `routes/web.php` con `Route::resource(...)`, que crea las 7 rutas (index, create, store, show, edit, update, destroy) de cada uno.
 
@@ -142,14 +176,26 @@ Las rutas de clientes y turnos se registran en `routes/web.php` con `Route::reso
 
 La ruta `/clientes` (`clientes.index`) la atiende `ClienteController@index`, que trae los clientes ordenados del más nuevo al más viejo, de a 15 por página, y muestra `resources/views/clientes/index.blade.php`.
 
-- Arriba, el título **Clientes** y el botón **Nuevo cliente** (`clientes.create`), que abre el formulario de alta.
-- Una tabla con las columnas Nombre, Teléfono, Email, Próximo turno y Acciones, dentro de un `table-responsive` para poder deslizarla en el celular.
-- Si el cliente no tiene email, se muestra un guion (—).
-- **Próximo turno:** día y hora (`d/m/Y H:i`) del turno pendiente más cercano del cliente, o un guion si no tiene. El controlador lo trae con `with('proximoTurno')`, así se buscan los turnos de todos los clientes en una sola consulta, en vez de una por fila.
-- Acciones: **Ver** (`clientes.show`) y **Editar** (`clientes.edit`). El botón Borrar está en el detalle del cliente.
-- **Buscador:** un campo arriba de la tabla busca en el nombre, el teléfono y el email (`?buscar=lautaro`). Las tres condiciones van agrupadas en un `where(function ...)`, para que los `orWhere` no se mezclen con otras condiciones de la consulta. Si no hay resultados, la tabla lo dice, y el botón **Limpiar** vuelve al listado completo.
-- **Paginación:** abajo de la tabla, con `$clientes->links()`. `withQueryString()` hace que los links de página conserven la búsqueda.
-- Si no hay clientes, la tabla muestra "Todavía no hay clientes cargados".
+- **Arriba:**
+  - Las pestañas **Todos** y **Frecuentes** (`?pestana=frecuentes`: clientes con 10 visitas o más), cada una con su cantidad.
+  - A la derecha, el total de clientes y los nuevos del mes.
+- **Encabezado:** el título **CLIENTES** y el botón naranja **NUEVO CLIENTE**.
+- **Tabla** (dentro de `.tabla-bb`, que en el celular se desliza de costado):
+
+| Columna | Qué muestra |
+|---------|-------------|
+| (iniciales) | Cuadrado oscuro con las iniciales del cliente |
+| Cliente | Nombre (link al detalle) y "Desde dic. 2026" |
+| Celular | El teléfono |
+| Email | El email, o un guion si no tiene |
+| Visitas | Cuántos turnos completados tiene. Sale de `withCount(['turnos as visitas' => ...])`, que los cuenta en la misma consulta |
+| Próximo turno | Día y hora del turno pendiente más cercano, o un guion. Se trae con `with('proximoTurno')`, para no hacer una consulta por fila |
+| Operación | Íconos de historial (detalle del cliente), editar y borrar (con confirmación), cada uno con `aria-label` |
+| Acción | Botón negro **Dar turno**, que abre el formulario de turnos con el cliente ya elegido |
+
+- **Buscador:** está en la barra superior y busca en el nombre, el teléfono y el email (`?buscar=lautaro`). Las tres condiciones van agrupadas en un `where(function ...)`, para que los `orWhere` no se mezclen con otras condiciones de la consulta. Cuando hay búsqueda, arriba de la tabla aparece "Resultados para …" con un link para limpiarla. Las pestañas la conservan.
+- **Paginación:** abajo de la tabla, con `$clientes->links()`. `withQueryString()` hace que los links de página conserven la pestaña y la búsqueda.
+- **Tabla vacía:** dice que no hay coincidencias, que todavía no hay frecuentes o que todavía no hay clientes, según el caso.
 
 ### Formulario de nuevo cliente
 

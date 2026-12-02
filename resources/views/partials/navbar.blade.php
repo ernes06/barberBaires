@@ -1,44 +1,24 @@
-<nav class="navbar navbar-expand-md bg-dark mb-4" data-bs-theme="dark">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ route('inicio') }}">BarberBaires</a>
+{{-- Barra superior del panel: logo, buscador de clientes y usuario. Solo se muestra con la sesión iniciada. --}}
+<header class="panel-topbar">
+    <a class="logo" href="{{ route('inicio') }}">Barber<br><span>Baires</span></a>
 
-        {{-- los links y el botón Salir solo se muestran con la sesión iniciada --}}
-        @auth
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal"
-                aria-controls="navbarPrincipal" aria-expanded="false" aria-label="Abrir menú">
-                <span class="navbar-toggler-icon"></span>
+    <form action="{{ route('clientes.index') }}" method="GET" class="buscador-oscuro" role="search">
+        <x-icono nombre="buscar" />
+        <input type="search" name="buscar" value="{{ request()->routeIs('clientes.index') ? request('buscar') : '' }}"
+               placeholder="Buscar cliente, teléfono o email" aria-label="Buscar clientes">
+    </form>
+
+    <div class="usuario">
+        <span class="avatar" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 2)) }}</span>
+        <div class="usuario-texto">
+            <div class="usuario-nombre">{{ auth()->user()->name }}</div>
+            <div class="usuario-rol">Barbero</div>
+        </div>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="btn-icono" aria-label="Cerrar sesión" title="Cerrar sesión">
+                <x-icono nombre="salir" />
             </button>
-
-            <div class="collapse navbar-collapse" id="navbarPrincipal">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}"
-                            @if (request()->routeIs('inicio')) aria-current="page" @endif href="{{ route('inicio') }}">Inicio</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('turnos.hoy') ? 'active' : '' }}"
-                            @if (request()->routeIs('turnos.hoy')) aria-current="page" @endif href="{{ route('turnos.hoy') }}">Hoy</a>
-                    </li>
-                    {{-- turnos.hoy también entra en turnos.*, por eso se excluye --}}
-                    @php($enTurnos = request()->routeIs('turnos.*') && ! request()->routeIs('turnos.hoy'))
-                    <li class="nav-item">
-                        <a class="nav-link {{ $enTurnos ? 'active' : '' }}"
-                            @if ($enTurnos) aria-current="page" @endif href="{{ route('turnos.index') }}">Turnos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}"
-                            @if (request()->routeIs('clientes.*')) aria-current="page" @endif href="{{ route('clientes.index') }}">Clientes</a>
-                    </li>
-                </ul>
-
-                <div class="d-flex align-items-center gap-2 ms-md-3">
-                    <span class="navbar-text small">{{ auth()->user()->name }}</span>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
-                    </form>
-                </div>
-            </div>
-        @endauth
+        </form>
     </div>
-</nav>
+</header>
