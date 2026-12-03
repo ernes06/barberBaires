@@ -449,7 +449,7 @@ La vista (`auth/login.blade.php`) usa el layout del sitio público: el logo, la 
 
 ## Diseño
 
-La guía visual está en `DESIGN.md` (colores, tipografías, componentes y pantallas). Las capturas de la app están en `docs/capturas/`.
+El diseño es propio y las capturas de la app están en `docs/capturas/`.
 
 - **Estilo:** editorial e industrial. Tipografía condensada gigante, fondo gris cálido, negro para la estructura y **naranja solo para la acción principal**.
 - **Sin** bordes redondeados, sombras ni degradés: se separa con líneas de 1 px y cambios de fondo.
@@ -458,7 +458,7 @@ La guía visual está en `DESIGN.md` (colores, tipografías, componentes y panta
 
 Un CSS propio, sin Vite ni npm. Los dos layouts lo cargan con `asset('css/app.css')` **después** de Bootstrap, para poder pisar sus estilos.
 
-- **Tokens:** los colores y las tipografías del `DESIGN.md` son variables CSS en `:root`: `--bg`, `--surface`, `--ink`, `--orange`, `--ok`, `--bad`, `--font-display`, `--font-text`, etc. Para cambiar un color, se cambia en un solo lugar.
+- **Tokens:** los colores y las tipografías del diseño son variables CSS en `:root`: `--bg`, `--surface`, `--ink`, `--orange`, `--ok`, `--bad`, `--font-display`, `--font-text`, etc. Para cambiar un color, se cambia en un solo lugar.
 - **Bootstrap con nuestros tokens:** sus variables (`--bs-body-bg`, `--bs-border-radius`, etc.) apuntan a los tokens. Así, lo que usa clases de Bootstrap también toma el fondo, las fuentes y el radio 0.
 - **Componentes:**
   - Botones: `.btn-bb` con las variantes `-primario` (naranja, uno por pantalla), `-linea`, `-negro`, `-chico` y `-grande`, y `.btn-icono` para los de solo ícono.
