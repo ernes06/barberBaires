@@ -10,11 +10,21 @@
 ![Bootstrap 5.3](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-14%20pasando-2E7D32)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-lightgrey)
+[![Demo online](https://img.shields.io/badge/demo-online-F2540A)](https://barberbaires.alwaysdata.net)
 
 Tiene dos partes:
 
 - **Sitio público:** la página de la barbería (servicios con precios, equipo, dirección) y la **reserva online**. El cliente elige día, horario, servicio y barbero, sin crear una cuenta.
 - **Panel de la barbería** (con login): la agenda del día por barbero, el listado de turnos con filtros y la gestión de clientes.
+
+## 🔗 Probar la demo
+
+**[barberbaires.alwaysdata.net](https://barberbaires.alwaysdata.net)**: no hace falta instalar nada.
+
+- **Sitio público:** entrá y reservá un turno como si fueras un cliente.
+- **Panel de la barbería:** link **Acceso barberos** (al pie de la home) con `barbero@barberbaires.test` / `password`.
+
+> Es una demo con datos inventados: se puede crear, editar y borrar libremente. **Los datos vuelven a cero todos los días.**
 
 ![Agenda del día en el panel](docs/capturas/hoy.png)
 
@@ -58,7 +68,7 @@ Tiene dos partes:
 | **Base de datos** | MySQL (SQLite en memoria para los tests) |
 | **Frontend** | Blade, Bootstrap 5.3 por CDN y un CSS propio con variables (sin npm ni Vite). Un poco de JavaScript sin librerías en la reserva |
 | **Calidad** | PHPUnit (tests de funcionalidad) y Laravel Pint (formato del código) |
-| **Entorno** | Laragon en Windows, Git y GitHub |
+| **Entorno** | Laragon en Windows, Git y GitHub. Demo publicada en [Alwaysdata](https://www.alwaysdata.com/) |
 
 ## Diagrama de la base de datos
 
@@ -514,6 +524,24 @@ El código PHP se formatea con [Laravel Pint](https://laravel.com/docs/pint) (vi
 vendor/bin/pint --test   # muestra qué archivos cambiaría, sin tocarlos
 vendor/bin/pint          # aplica el formato
 ```
+
+## Demo online
+
+Está en [Alwaysdata](https://www.alwaysdata.com/) (plan gratis, PHP 8.3 + MySQL), instalada por SSH:
+
+```bash
+git clone https://github.com/ernes06/barberBaires.git barberbaires
+cd barberbaires
+composer install --no-dev --optimize-autoloader
+cp .env.example .env              # APP_ENV=production, APP_DEBUG=false, APP_URL y datos de la base
+php artisan key:generate
+php artisan migrate --seed --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+- El sitio apunta a la carpeta `public/`, así que el `.env` y el código no quedan a la vista.
+- Faker está en `require` (no en `require-dev`) para poder cargar los datos de prueba con `--no-dev`.
+- Una tarea programada corre `php artisan migrate:fresh --seed --force` todos los días, así la demo vuelve a cero.
 
 ## Datos de prueba (factories y seeders)
 

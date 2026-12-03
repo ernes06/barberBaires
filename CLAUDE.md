@@ -19,7 +19,7 @@ Es el **primer proyecto de portfolio** del autor: importan el código prolijo, l
 - **Blade + Bootstrap 5.3.8 por CDN** (con `integrity`). No se usa Vite ni npm: el layout no tiene `@vite`.
 - **Laragon** en las dos PCs. URL local: `http://barberbaires.test`. Proyecto en `C:\laragon\www\barberBaires`.
 - En la segunda PC conviven **XAMPP (PHP 8.2)** y Laragon: nunca prendidos a la vez (mismos puertos 80 y 3306). En el Path del sistema, el PHP de Laragon está **por encima** de `C:\xampp\php`.
-- **GitHub Desktop** para commits. Repo privado por ahora (se hace público al cerrar la Fase 4).
+- **GitHub Desktop** para commits. Repo público: github.com/ernes06/barberBaires.
 - Si Composer falla con *"certificate verify failed"* / *curl error 60*: suele ser **Avast** (escudo web / análisis HTTPS). El `php.ini` apunta `curl.cainfo` y `openssl.cafile` a `C:\laragon\etc\ssl\cacert.pem`, que tiene agregadas las raíces nuevas de Let's Encrypt (Root YE/YR).
 
 ### Idioma (`.env`)
@@ -98,7 +98,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] index, create/store, show (con sus turnos), edit/update con `_form`, destroy con control de turnos
 - [x] Form Requests con mensajes en español
 
-**Fase 4: CRUD de Turnos** ✅ (falta pasar el repo a público)
+**Fase 4: CRUD de Turnos** ✅
 - [x] Controlador de recursos, rutas y link de la navbar
 - [x] Listado con `with('cliente')`, ordenado por fecha y hora
 - [x] Constantes `SERVICIOS` (clave → nombre legible) y `HORARIOS` en el modelo `Turno`
@@ -109,7 +109,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Botones para cancelar y completar (rutas extra que usan los métodos del modelo)
 - [x] Botón "Nuevo turno" desde el detalle del cliente
 - [x] README básico
-- [ ] Pasar el repo a público
+- [x] Pasar el repo a público
 
 **Fase 5: Mejoras** ✅
 - [x] Vista "Turnos de hoy"
@@ -138,10 +138,10 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Formatear con Pint
 - [x] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos): `tests/Feature/ClienteTest.php` y `TurnoTest.php`
 
-**Fase 9: Presentación en GitHub** ← estás acá (sigue: pasar el repo a público)
+**Fase 9: Presentación en GitHub** ✅
 - [x] README completo: descripción, capturas reales (`docs/capturas/`), tecnologías, diagrama de la base (Mermaid), instalación, usuario de prueba, requisito PHP 8.3+
 - [x] Descripción y etiquetas del repo
 - [x] Logo, foto del local y fotos del equipo en la home (`public/img/`), con las capturas del README actualizadas
-- [ ] Demo online (opcional)
+- [x] Demo online en Alwaysdata: https://barberbaires.alwaysdata.net (se resetea todos los días con una tarea programada: `migrate:fresh --seed --force`)
 
 **Versión 2:** varios servicios en una misma reserva, feriados, calendario semanal, recordatorios por email/WhatsApp, fotos de cortes (fade, navaja) en el hero.
