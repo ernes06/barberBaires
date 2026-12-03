@@ -74,9 +74,9 @@ class ClienteController extends Controller
                 ->orderBy('nombre')
                 ->each(function (Cliente $cliente) use ($salida) {
                     fputcsv($salida, [
-                        $cliente->nombre,
-                        $cliente->telefono,
-                        $cliente->email,
+                        $this->celdaSegura($cliente->nombre),
+                        $this->celdaSegura($cliente->telefono),
+                        $this->celdaSegura($cliente->email),
                         $cliente->visitas,
                         $cliente->created_at->format('d/m/Y'),
                     ], ';');
@@ -84,6 +84,18 @@ class ClienteController extends Controller
 
             fclose($salida);
         }, $nombre, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Evita la inyección de fórmulas: Excel ejecuta como fórmula una celda que empieza con
+     * =, +, -, @, tabulación o salto de línea. Con un ' adelante, Excel la muestra como texto.
+     * Importa porque cualquiera puede cargar un nombre desde la reserva online.
+     */
+    private function celdaSegura($valor)
+    {
+        $valor = (string) $valor;
+
+        return preg_match('/^[=+\-@\t\r]/', $valor) ? "'".$valor : $valor;
     }
 
     /**

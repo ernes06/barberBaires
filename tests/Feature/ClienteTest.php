@@ -71,6 +71,19 @@ class ClienteTest extends TestCase
     }
 
     /**
+     * Un nombre que empieza con "=" sale en el CSV con ' adelante, para que Excel no lo ejecute como fórmula.
+     */
+    public function test_el_csv_exportado_no_deja_formulas_ejecutables(): void
+    {
+        Cliente::factory()->create(['nombre' => '=HYPERLINK("http://sitio-malo.com")', 'telefono' => '+54 11 5555-1234']);
+
+        $csv = $this->get(route('clientes.exportar'))->streamedContent();
+
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
+        $this->assertStringContainsString("'+54 11 5555-1234", $csv);
+    }
+
+    /**
      * Un cliente sin turnos sí se puede borrar.
      */
     public function test_se_puede_borrar_un_cliente_sin_turnos(): void

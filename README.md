@@ -6,7 +6,7 @@
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
 ![Bootstrap 5.3](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-13%20pasando-2E7D32)
+![Tests](https://img.shields.io/badge/tests-14%20pasando-2E7D32)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-lightgrey)
 
 Tiene dos partes:
@@ -377,6 +377,7 @@ Los filtros se validan en el controlador: un valor que no está en la lista vuel
 **Exportar** (`ClienteController@exportar`): descarga `clientes-AAAA-MM-DD.csv` con nombre, teléfono, email, visitas y fecha de alta.
 - Lleva BOM UTF-8 y usa `;` como separador, que es lo que espera Excel en castellano. Así se ven bien los acentos y cada dato cae en su columna.
 - Se arma con `streamDownload`, sin guardar ningún archivo en el servidor.
+- **Protegido contra la inyección de fórmulas:** si un nombre, teléfono o email empieza con `=`, `+`, `-` o `@` (lo que Excel ejecuta como fórmula), sale con un `'` adelante y Excel lo muestra como texto. Importa porque cualquiera puede cargar un nombre desde la reserva online.
 
 **Importar** (`ClienteController@importar`, pantalla `clientes/importar.blade.php`): sube un CSV con las columnas nombre, telefono y email, en ese orden.
 - La primera fila puede tener títulos.
@@ -489,7 +490,7 @@ php artisan test
 Usan SQLite en memoria (lo configura `phpunit.xml`), así que no tocan la base `barberia`. Están en `tests/Feature`:
 
 - `ExampleTest.php`: la home es pública, el panel sin sesión manda al login y con sesión carga.
-- `ClienteTest.php`: se crea un cliente con datos válidos; sin nombre ni teléfono la validación lo frena; un cliente **con turnos no se puede borrar** (y uno sin turnos sí).
+- `ClienteTest.php`: se crea un cliente con datos válidos; sin nombre ni teléfono la validación lo frena; un cliente **con turnos no se puede borrar** (y uno sin turnos sí); el CSV exportado no deja fórmulas que Excel ejecute.
 - `TurnoTest.php`: **no se superponen turnos**. Con un corte + barba (45 min) a las 10:00, no se puede reservar a las 10:00 ni a las 10:30 con el mismo barbero; sí a las 11:00, sí con otro barbero, y sí si el turno de las 10:00 se canceló.
 
 Para ver cada test con su nombre: `php artisan test --testdox`.
