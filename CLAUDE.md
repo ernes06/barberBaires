@@ -121,11 +121,11 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 **Fase 6: Login** (opcional) ✅
 - [x] Login del barbero, rutas protegidas y usuario de prueba (`barbero@barberbaires.test` / `password`)
 
-**Fase 7: Diseño** ✅ (falta probar en un celular real)
+**Fase 7: Diseño** ✅
 - [x] Aplicar la identidad visual en todas las pantallas (según `DESIGN.md` y `capturas/`): tokens, marco del panel, Hoy, Turnos, Clientes, formularios, detalles y login
 - [x] Inicio con más presencia: home pública (servicios, equipo, dónde estamos) y reserva online
 - [x] Revisar consistencia de listados, formularios y tarjetas
-- [ ] Probar en celular (revisado con capturas a 390 px; falta un celular real)
+- [x] Probar en celular (en un celular real por la red local; se corrigió la zona horaria)
 
 **Extras que pidió el diseño** ✅
 - [x] Barberos (tabla, relación con turnos, agenda por barbero)
