@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * - Cada turno puede tener un barbero (nullable, para no romper los turnos que ya existen).
      * - servicio y estado pasan de enum a string: la lista de valores válidos vive en el modelo

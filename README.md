@@ -385,6 +385,15 @@ php artisan test
 
 Usan SQLite en memoria (lo configura `phpunit.xml`), así que no tocan la base `barberia`. `tests/Feature/ExampleTest.php` comprueba que la home es pública, que el panel sin sesión manda al login y que con sesión carga.
 
+## Estilo de código
+
+El código PHP se formatea con [Laravel Pint](https://laravel.com/docs/pint) (viene con Laravel, preset `laravel`):
+
+```bash
+vendor/bin/pint --test   # muestra qué archivos cambiaría, sin tocarlos
+vendor/bin/pint          # aplica el formato
+```
+
 ## Datos de prueba (factories y seeders)
 
 Los datos falsos salen en castellano argentino porque `.env` tiene `APP_FAKER_LOCALE=es_AR`.

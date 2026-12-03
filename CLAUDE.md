@@ -73,7 +73,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
 - Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal. Capturas de referencia en `capturas/`. Fechas cortas en castellano con `App\Support\Fecha`.
 - Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
-- Estilo: comillas simples, espacio después de coma, indentación consistente (se formateará con Pint en la Fase 8).
+- Estilo: comillas simples, espacio después de coma, indentación consistente. Formateado con Pint (preset `laravel`): correr `vendor/bin/pint` antes de commitear.
 - Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. Los seeders crean 3 barberos, 40 clientes y una agenda realista de unos 500 turnos sin superposiciones (60 días atrás a 3 semanas adelante), con 6 clientes inactivos y 4 nuevos del mes.
 
 ## Roadmap
@@ -135,7 +135,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Reserva online pública con asignación del primer barbero libre
 
 **Fase 8: Calidad** ← estás acá
-- [ ] Formatear con Pint
+- [x] Formatear con Pint
 - [ ] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos)
 
 **Fase 9: Presentación en GitHub**

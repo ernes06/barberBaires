@@ -24,7 +24,9 @@ class Turno extends Model
 
     // horario de atención: martes a sábado, de 9:30 a 20:00
     public const APERTURA = '09:30';
+
     public const CIERRE = '20:00';
+
     public const DIAS_ABIERTO = [2, 3, 4, 5, 6]; // Carbon: 0 = domingo … 6 = sábado
 
     // horarios en los que puede empezar un turno: cada media hora, de 9:30 a 19:30
@@ -58,7 +60,7 @@ class Turno extends Model
         ];
     }
 
-    //para mostrar en las vistas
+    // para mostrar en las vistas
     public function nombreServicio()
     {
         return self::SERVICIOS[$this->servicio]['nombre'] ?? $this->servicio;
@@ -144,7 +146,7 @@ class Turno extends Model
             });
     }
 
-    //estado
+    // estado
     public function estaPendiente()
     {
         return $this->estado === 'pendiente';
@@ -171,7 +173,7 @@ class Turno extends Model
         }
     }
 
-    //relaciones
+    // relaciones
     public function cliente()
     {
         return $this->belongsTo(Cliente::class);

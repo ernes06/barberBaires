@@ -133,6 +133,7 @@ class ClienteController extends Controller
             $validador = Validator::make($datos, $reglas, $mensajes);
             if ($validador->fails()) {
                 $errores[] = 'Fila '.($numero + 1).' ('.($datos['nombre'] ?: 'sin nombre').'): '.$validador->errors()->first();
+
                 continue;
             }
 
@@ -160,7 +161,8 @@ class ClienteController extends Controller
     public function store(StoreClienteRequest $request)
     {
         Cliente::create($request->validated());
-        return redirect()->route('clientes.index')->with('success','¡Cliente creado correctamente!');
+
+        return redirect()->route('clientes.index')->with('success', '¡Cliente creado correctamente!');
     }
 
     /**
@@ -169,6 +171,7 @@ class ClienteController extends Controller
     public function show(Cliente $cliente)
     {
         $cliente->load('turnos.barbero');
+
         return view('clientes.show', compact('cliente'));
     }
 
@@ -186,20 +189,21 @@ class ClienteController extends Controller
     public function update(UpdateClienteRequest $request, Cliente $cliente)
     {
         $cliente->update($request->validated());
-        return redirect()->route('clientes.show', $cliente)->with('success','¡Cliente actualizado correctamente!');
+
+        return redirect()->route('clientes.show', $cliente)->with('success', '¡Cliente actualizado correctamente!');
     }
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(Cliente $cliente)
-{
-    if ($cliente->turnos()->exists()) {
-        return back()->with('error', 'No se puede eliminar un cliente con turnos registrados.');
+    {
+        if ($cliente->turnos()->exists()) {
+            return back()->with('error', 'No se puede eliminar un cliente con turnos registrados.');
+        }
+
+        $cliente->delete();
+
+        return redirect()->route('clientes.index')->with('success', 'Cliente eliminado correctamente.');
     }
-
-    $cliente->delete();
-
-    return redirect()->route('clientes.index')->with('success', 'Cliente eliminado correctamente.');
-}
 }

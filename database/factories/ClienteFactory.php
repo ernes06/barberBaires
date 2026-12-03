@@ -39,12 +39,12 @@ class ClienteFactory extends Factory
         $apellido = fake()->randomElement(self::APELLIDOS);
 
         // Email armado con el nombre, sin tildes, ej: lautaro.gomez94@gmail.com
-        $email = Str::lower(Str::ascii($nombre . '.' . $apellido))
-            . fake()->optional(0.5, '')->numberBetween(70, 99)
-            . '@' . fake()->randomElement(self::DOMINIOS);
+        $email = Str::lower(Str::ascii($nombre.'.'.$apellido))
+            .fake()->optional(0.5, '')->numberBetween(70, 99)
+            .'@'.fake()->randomElement(self::DOMINIOS);
 
         return [
-            'nombre' => $nombre . ' ' . $apellido,
+            'nombre' => $nombre.' '.$apellido,
             // Celular de Buenos Aires, ej: 11-4567-8901
             'telefono' => fake()->numerify('11-####-####'),
             'email' => fake()->boolean(70) ? $email : null,

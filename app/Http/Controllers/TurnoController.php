@@ -184,6 +184,7 @@ class TurnoController extends Controller
     public function store(StoreTurnoRequest $request)
     {
         $turno = Turno::create($request->validated());
+
         return redirect()->route('turnos.show', $turno)->with('success', '¡Turno creado correctamente!');
     }
 
@@ -206,6 +207,7 @@ class TurnoController extends Controller
 
         $clientes = Cliente::query()->orderBy('nombre')->get();
         $barberos = Barbero::orderBy('id')->get();
+
         return view('turnos.edit', compact('turno', 'clientes', 'barberos'));
     }
 
@@ -219,6 +221,7 @@ class TurnoController extends Controller
         }
 
         $turno->update($request->validated());
+
         return redirect()->route('turnos.show', $turno)->with('success', '¡Turno actualizado correctamente!');
     }
 
@@ -228,6 +231,7 @@ class TurnoController extends Controller
     public function destroy(Turno $turno)
     {
         $turno->delete();
+
         return redirect()->route('turnos.index')->with('success', 'Turno eliminado correctamente.');
     }
 
@@ -241,6 +245,7 @@ class TurnoController extends Controller
         }
 
         $turno->cancelar();
+
         return back()->with('success', 'Turno cancelado.');
     }
 
@@ -254,6 +259,7 @@ class TurnoController extends Controller
         }
 
         $turno->completar();
+
         return back()->with('success', 'Turno de '.$turno->cliente->nombre.' marcado como atendido.');
     }
 
@@ -267,6 +273,7 @@ class TurnoController extends Controller
         }
 
         $turno->marcarAusente();
+
         return back()->with('success', 'Turno de '.$turno->cliente->nombre.' marcado como ausente.');
     }
 }
