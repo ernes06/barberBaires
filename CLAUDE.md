@@ -71,7 +71,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Zona horaria `America/Argentina/Buenos_Aires` en `config/app.php` (antes era UTC y la reserva creía que eran 3 horas más tarde).
 - Nunca llamar a un método del modelo igual que una columna (por eso `Turno::horaDesdeMinutos()` y no `hora()`): Eloquent lo confunde con una relación.
 - Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
-- Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal. Capturas de referencia en `capturas/`. Fechas cortas en castellano con `App\Support\Fecha`.
+- Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal. Capturas de referencia del diseño en `capturas/`; capturas reales de la app (para el README) en `docs/capturas/`. Fechas cortas en castellano con `App\Support\Fecha`.
 - Vistas: layout en `resources/views/layouts`, parciales en `resources/views/partials` (navbar con link activo y `aria-current`, alertas).
 - Estilo: comillas simples, espacio después de coma, indentación consistente. Formateado con Pint (preset `laravel`): correr `vendor/bin/pint` antes de commitear.
 - Factories: `ClienteFactory` con listas propias de nombres y apellidos argentinos, email armado desde el nombre (sin tildes, 70% de los clientes) y teléfono `11-####-####`. Los seeders crean 3 barberos, 40 clientes y una agenda realista de unos 500 turnos sin superposiciones (60 días atrás a 3 semanas adelante), con 6 clientes inactivos y 4 nuevos del mes.
@@ -82,7 +82,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Laravel instalado, base `barberia` creada, `.env` configurado
 - [x] Repo en GitHub (privado) y primer commit
 - [x] Proyecto funcionando en la segunda PC
-- [ ] `.env.example` con la configuración de MySQL e idioma
+- [x] `.env.example` con la configuración de MySQL e idioma
 
 **Fase 1: Modelado de datos** ✅
 - [x] Migraciones (con `restrictOnDelete`), modelos y relaciones
@@ -134,12 +134,12 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Importar clientes desde CSV y exportar para Excel
 - [x] Reserva online pública con asignación del primer barbero libre
 
-**Fase 8: Calidad** ← estás acá
+**Fase 8: Calidad** ✅
 - [x] Formatear con Pint
-- [ ] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos)
+- [x] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos): `tests/Feature/ClienteTest.php` y `TurnoTest.php`
 
-**Fase 9: Presentación en GitHub**
-- [ ] README completo: descripción, capturas, tecnologías, diagrama de la base, instalación, usuario de prueba, requisito PHP 8.3+
+**Fase 9: Presentación en GitHub** ← estás acá (sigue: descripción y etiquetas del repo)
+- [x] README completo: descripción, capturas reales (`docs/capturas/`), tecnologías, diagrama de la base (Mermaid), instalación, usuario de prueba, requisito PHP 8.3+
 - [ ] Descripción y etiquetas del repo
 - [ ] Demo online (opcional)
 

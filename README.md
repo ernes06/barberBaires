@@ -1,41 +1,144 @@
 # BarberBaires
 
-Sistema de turnos para una barbería de Palermo, hecho con Laravel siguiendo el patrón MVC. Tiene dos partes:
+**Sistema de turnos para una barbería**, hecho con Laravel siguiendo el patrón MVC.
 
-- **Sitio público:** la home de la barbería (servicios, equipo, dirección) y la **reserva online**, donde el cliente elige día, horario, servicio y barbero.
-- **Panel de la barbería** (pide login): la agenda del día por barbero, el listado de turnos y la gestión de clientes.
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Bootstrap 5.3](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-13%20pasando-2E7D32)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-lightgrey)
+
+Tiene dos partes:
+
+- **Sitio público:** la página de la barbería (servicios con precios, equipo, dirección) y la **reserva online**. El cliente elige día, horario, servicio y barbero, sin crear una cuenta.
+- **Panel de la barbería** (con login): la agenda del día por barbero, el listado de turnos con filtros y la gestión de clientes.
+
+![Agenda del día en el panel](docs/capturas/hoy.png)
+
+## Capturas
+
+| Home pública | Reserva online |
+|---|---|
+| ![Home pública](docs/capturas/home.png) | ![Reserva online](docs/capturas/reserva.png) |
+
+| Turnos | Clientes |
+|---|---|
+| ![Listado de turnos con filtros](docs/capturas/turnos.png) | ![Listado de clientes](docs/capturas/clientes.png) |
+
+| Login | Reserva en el celular |
+|---|---|
+| ![Acceso barberos](docs/capturas/login.png) | <img src="docs/capturas/celular-reserva.png" alt="Reserva en el celular" width="260"> |
 
 ## Funcionalidades
 
-- Reserva online con calendario, horarios libres en tiempo real y asignación automática del primer barbero libre.
-- Agenda del día en columnas por barbero, con botones **Atendido** / **Ausente** y los huecos libres.
-- Listado de turnos con filtros por cliente, período, barbero y estado, y el precio de cada servicio.
-- Clientes con pestañas Todos / Frecuentes / Inactivos, historial, importación desde CSV y exportación para Excel.
-- Control de superposición: un barbero no puede tener dos turnos que se pisen, teniendo en cuenta cuánto dura cada servicio.
-- Login del barbero con límite de intentos.
+- **Reserva online** con calendario, horarios libres calculados al momento y asignación automática del primer barbero libre.
+- **Sin turnos superpuestos:** un barbero no puede tener dos turnos que se pisen, teniendo en cuenta cuánto dura cada servicio (un corte + barba de 45 min a las 10:00 bloquea también las 10:30).
+- **Agenda del día** en columnas por barbero, con botones **Atendido** / **Ausente** y los huecos libres.
+- **Listado de turnos** con filtros por cliente, período, barbero y estado, y el precio de cada servicio.
+- **Clientes** con pestañas Todos / Frecuentes / Inactivos, buscador, historial, **importación desde CSV** y **exportación para Excel**.
+- No deja borrar un cliente que tiene turnos (lo frenan el controlador y la base de datos).
+- **Login** del barbero con límite de 5 intentos por minuto.
+- Diseño propio y adaptado al celular. Accesible: foco visible, estados con texto y símbolo, `aria-label` en los botones de ícono.
 
-## Requisitos
+## Tecnologías
 
-- PHP 8.3 o superior y Composer
-- MySQL (el proyecto corre en Laragon) con una base llamada `barberia`
-- Conexión a internet: Bootstrap y las tipografías se cargan desde un CDN (no se usa npm ni Vite)
+| | |
+|---|---|
+| **Backend** | PHP 8.3, Laravel 13 (Eloquent, Form Requests, Route Model Binding, middleware `auth` / `guest` / `throttle`) |
+| **Base de datos** | MySQL (SQLite en memoria para los tests) |
+| **Frontend** | Blade, Bootstrap 5.3 por CDN y un CSS propio con variables (sin npm ni Vite). Un poco de JavaScript sin librerías en la reserva |
+| **Calidad** | PHPUnit (tests de funcionalidad) y Laravel Pint (formato del código) |
+| **Entorno** | Laragon en Windows, Git y GitHub |
 
-La app usa la hora de Buenos Aires (`timezone` en `config/app.php`). Es importante: la reserva tacha los horarios de hoy que ya pasaron y decide qué días se pueden elegir según esa hora.
+## Diagrama de la base de datos
+
+```mermaid
+erDiagram
+    CLIENTES ||--o{ TURNOS : "tiene"
+    BARBEROS |o--o{ TURNOS : "atiende"
+
+    CLIENTES {
+        bigint id PK
+        string nombre
+        string telefono
+        string email "opcional, único"
+        timestamp created_at
+    }
+    BARBEROS {
+        bigint id PK
+        string nombre
+        string especialidad "opcional"
+    }
+    TURNOS {
+        bigint id PK
+        bigint cliente_id FK "restrictOnDelete"
+        bigint barbero_id FK "nullable, nullOnDelete"
+        date fecha
+        time hora
+        string servicio "corte, fade, barba..."
+        string estado "pendiente, completado, ausente, cancelado"
+        text notas "opcional"
+    }
+```
+
+Un cliente tiene muchos turnos y un barbero atiende muchos turnos. Además está la tabla `users` de Laravel, para el login del panel. El detalle de cada tabla está más abajo, en [Base de datos](#base-de-datos).
 
 ## Instalación
 
+**Requisitos:**
+- **PHP 8.3 o superior** (Laravel 13 no funciona con PHP 8.2) y Composer.
+- MySQL. El proyecto se desarrolló con [Laragon](https://laragon.org/).
+- Conexión a internet: Bootstrap y las tipografías se cargan desde un CDN.
+
 ```bash
+git clone <url-del-repo> barberBaires
+cd barberBaires
 composer install
-cp .env.example .env
+cp .env.example .env          # en Windows (cmd): copy .env.example .env
 php artisan key:generate
-php artisan migrate --seed
 ```
 
-`--seed` carga datos de prueba (3 barberos, 40 clientes y una agenda de unos 500 turnos) y el usuario para entrar al panel:
+Creá una base de datos vacía llamada `barberia`. El `.env.example` ya apunta a ella con el usuario `root` sin contraseña, como viene Laragon; si tu MySQL es distinto, cambiá las líneas `DB_` del `.env`. Después:
 
-**Usuario de prueba:** `barbero@barberbaires.test` / `password`
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+Y entrá a `http://127.0.0.1:8000`. Con Laragon también anda en `http://barberbaires.test`.
+
+`--seed` carga datos de prueba: 3 barberos, 40 clientes y una agenda de unos 500 turnos sin superposiciones, desde 60 días atrás hasta 3 semanas adelante.
+
+### Usuario de prueba
+
+Para entrar al panel (link **Acceso barberos**, al pie de la home):
+
+| Email | Contraseña |
+|---|---|
+| `barbero@barberbaires.test` | `password` |
+
+> La app usa la hora de Buenos Aires (`timezone` en `config/app.php`): la reserva tacha los horarios de hoy que ya pasaron según esa hora.
 
 Si ya tenías la base cargada de antes, `php artisan migrate` agrega lo nuevo sin borrar nada, pero los turnos viejos quedan sin barbero. Para empezar de cero con la agenda de prueba completa: `php artisan migrate:fresh --seed` (**borra todos los datos**).
+
+## Próximas mejoras
+
+- Reservar varios servicios en un mismo turno.
+- Feriados y días especiales.
+- Calendario semanal en el panel.
+- Recordatorios por email o WhatsApp.
+- Fotos reales del local y del equipo.
+
+## Licencia
+
+[MIT](LICENSE).
+
+---
+
+# Documentación técnica
+
+El resto del README explica cómo está hecho cada parte, para quien quiera leer el código.
 
 ## Base de datos
 
@@ -346,7 +449,7 @@ La vista (`auth/login.blade.php`) usa el layout del sitio público: el logo, la 
 
 ## Diseño
 
-La guía visual está en `DESIGN.md` (colores, tipografías, componentes y pantallas). Las capturas de referencia están en `capturas/`.
+La guía visual está en `DESIGN.md` (colores, tipografías, componentes y pantallas). Las capturas de la app están en `docs/capturas/`.
 
 - **Estilo:** editorial e industrial. Tipografía condensada gigante, fondo gris cálido, negro para la estructura y **naranja solo para la acción principal**.
 - **Sin** bordes redondeados, sombras ni degradés: se separa con líneas de 1 px y cambios de fondo.
@@ -383,7 +486,13 @@ Un CSS propio, sin Vite ni npm. Los dos layouts lo cargan con `asset('css/app.cs
 php artisan test
 ```
 
-Usan SQLite en memoria (lo configura `phpunit.xml`), así que no tocan la base `barberia`. `tests/Feature/ExampleTest.php` comprueba que la home es pública, que el panel sin sesión manda al login y que con sesión carga.
+Usan SQLite en memoria (lo configura `phpunit.xml`), así que no tocan la base `barberia`. Están en `tests/Feature`:
+
+- `ExampleTest.php`: la home es pública, el panel sin sesión manda al login y con sesión carga.
+- `ClienteTest.php`: se crea un cliente con datos válidos; sin nombre ni teléfono la validación lo frena; un cliente **con turnos no se puede borrar** (y uno sin turnos sí).
+- `TurnoTest.php`: **no se superponen turnos**. Con un corte + barba (45 min) a las 10:00, no se puede reservar a las 10:00 ni a las 10:30 con el mismo barbero; sí a las 11:00, sí con otro barbero, y sí si el turno de las 10:00 se canceló.
+
+Para ver cada test con su nombre: `php artisan test --testdox`.
 
 ## Estilo de código
 
