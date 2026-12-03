@@ -1,3 +1,5 @@
+<p align="center"><img src="public/img/logo.svg" alt="Barber Baires" width="320"></p>
+
 # BarberBaires
 
 **Sistema de turnos para una barbería**, hecho con Laravel siguiendo el patrón MVC.
@@ -25,6 +27,13 @@ Tiene dos partes:
 | Turnos | Clientes |
 |---|---|
 | ![Listado de turnos con filtros](docs/capturas/turnos.png) | ![Listado de clientes](docs/capturas/clientes.png) |
+
+<details>
+<summary><b>Ver la home completa</b> (servicios, equipo y dirección)</summary>
+
+![Home completa](docs/capturas/home-completa.jpg)
+
+</details>
 
 | Login | Reserva en el celular |
 |---|---|
@@ -128,7 +137,7 @@ Si ya tenías la base cargada de antes, `php artisan migrate` agrega lo nuevo si
 - Feriados y días especiales.
 - Calendario semanal en el panel.
 - Recordatorios por email o WhatsApp.
-- Fotos reales del local y del equipo.
+- Fotos de cortes (fade, navaja) en la home.
 
 ## Licencia
 
@@ -183,6 +192,7 @@ Al principio `servicio` y `estado` eran `enum`. La migración `agrega_barbero_y_
 
 - **Relación:** `turnos()` (`hasMany`).
 - `nombreCorto()`: el nombre de pila ("Lucas Ferreyra" → "Lucas"). `iniciales()`: "LF".
+- `foto()`: la URL de `public/img/barberos/lucas.jpg` (el nombre de pila sin tildes, con `Str::slug`), o `null` si no existe ese archivo.
 - `Barbero::primeroLibre($fecha, $hora, $duracion)`: el primer barbero (por id) que tiene libre ese horario, o `null` si están todos ocupados. Lo usa la reserva online cuando el cliente elige "Cualquiera".
 
 ### `Cliente` (`app/Models/Cliente.php`)
@@ -268,9 +278,9 @@ Usa su propio layout, `resources/views/layouts/sitio.blade.php`, sin el marco de
 `SitioController@home`. De arriba hacia abajo:
 
 1. **Encabezado:** el logo, links a las secciones (Servicios · Equipo · Dónde estamos) y el botón **Reservar turno**.
-2. **Hero:** "CORTE. BARBA. NAVAJA." en tipografía gigante, la descripción y el botón **RESERVAR**. A la derecha, lugares para fotos (por ahora son cuadros oscuros).
+2. **Hero:** "CORTE. BARBA. NAVAJA." en tipografía gigante, la descripción y el botón **RESERVAR**. A la derecha, la foto del local (`public/img/local.jpg`), que ocupa todo el alto con `object-fit: cover`.
 3. **Servicios:** sale de `Turno::SERVICIOS`, con detalle, duración y precio.
-4. **El equipo:** una tarjeta por barbero, con las iniciales de fondo y el link **Reservar con Lucas →**, que abre la reserva con ese barbero elegido.
+4. **El equipo:** una tarjeta por barbero, con su foto (`Barbero::foto()` busca `public/img/barberos/{nombre}.jpg`; si no hay, muestra las iniciales) y el link **Reservar con Lucas →**, que abre la reserva con ese barbero elegido.
 5. **Dónde estamos:** la dirección en grande, el barrio, el horario y cómo llegar.
 6. **Pie:** el link **Acceso barberos**, que lleva al login (o al panel, si ya iniciaste sesión).
 
@@ -466,6 +476,7 @@ Un CSS propio, sin Vite ni npm. Los dos layouts lo cargan con `asset('css/app.cs
   - Estados y navegación: `.pill-*`, `.segmentos` y `.pestana`.
   - Contenedores: `.tabla-bb`, `.ficha` y `.panel-form`.
   - Las clases de cada pantalla.
+- **Logo y favicon:** en `public/img/` (`logo.svg` para fondo claro, `logo-sobre-negro.svg` para la barra del panel y `simbolo.svg` como favicon, más `favicon.ico` y `apple-touch-icon.png`).
 - **Tipografías:** **Big Shoulders Display** (títulos, horas, precios y botón principal) y **Archivo** (texto), desde Google Fonts.
 - **Accesibilidad:**
   - Foco de teclado visible (contorno naranja de 2 px).

@@ -5,7 +5,9 @@
 @section('content')
     <div class="reserva-fondo">
         <div class="login">
-            <a href="{{ route('inicio') }}" class="home-logo login-logo">Barber<br>Baires</a>
+            <a href="{{ route('inicio') }}" class="home-logo login-logo">
+                <img src="{{ asset('img/logo.svg') }}" alt="{{ config('barberia.nombre') }}" width="203" height="80">
+            </a>
 
             @include('partials.alertas')
 

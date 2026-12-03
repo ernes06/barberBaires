@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Barbero extends Model
 {
@@ -30,6 +31,17 @@ class Barbero extends Model
             ->take(2)
             ->map(fn ($parte) => mb_strtoupper(mb_substr($parte, 0, 1)))
             ->implode('');
+    }
+
+    /**
+     * La URL de su foto (public/img/barberos/lucas.jpg, con el nombre de pila sin tildes),
+     * o null si no hay foto: en ese caso la home muestra las iniciales.
+     */
+    public function foto()
+    {
+        $archivo = 'img/barberos/'.Str::slug($this->nombreCorto()).'.jpg';
+
+        return file_exists(public_path($archivo)) ? asset($archivo) : null;
     }
 
     /**

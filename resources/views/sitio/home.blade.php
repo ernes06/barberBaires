@@ -7,7 +7,9 @@
 @section('content')
     <div class="home">
         <header class="home-header">
-            <a href="{{ route('inicio') }}" class="home-logo">Barber<br>Baires</a>
+            <a href="{{ route('inicio') }}" class="home-logo">
+                <img src="{{ asset('img/logo.svg') }}" alt="{{ config('barberia.nombre') }}" width="162" height="64">
+            </a>
             <nav class="home-nav" aria-label="Secciones">
                 <a href="#servicios">Servicios</a>
                 <a href="#equipo">Equipo</a>
@@ -32,10 +34,9 @@
                         </a>
                     </div>
                 </div>
-                <div class="hero-fotos" aria-hidden="true">
-                    <div class="foto foto-local"><span>Foto del local · B/N · 4:5</span></div>
-                    <div class="foto"><span>Fade</span></div>
-                    <div class="foto"><span>Navaja</span></div>
+                <div class="hero-fotos">
+                    <img class="foto-local" src="{{ asset('img/local.jpg') }}" width="1200" height="800"
+                         alt="El local: sillones de barbero negros, espejos iluminados y el logo de Barber Baires en la pared">
                 </div>
             </section>
 
@@ -63,8 +64,11 @@
                 <div class="equipo">
                     @foreach ($barberos as $barbero)
                         <article class="barbero">
-                            <span class="barbero-foto" aria-hidden="true">Foto · Retrato 1:1</span>
-                            <span class="barbero-iniciales" aria-hidden="true">{{ $barbero->iniciales() }}</span>
+                            @if ($barbero->foto())
+                                <img class="barbero-foto" src="{{ $barbero->foto() }}" alt="{{ $barbero->nombre }}, con delantal y tijera en el local" loading="lazy" width="800" height="800">
+                            @else
+                                <span class="barbero-iniciales" aria-hidden="true">{{ $barbero->iniciales() }}</span>
+                            @endif
                             <div class="barbero-datos">
                                 <h3>{{ $barbero->nombre }}</h3>
                                 <p>{{ $barbero->especialidad }}</p>

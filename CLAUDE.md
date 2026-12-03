@@ -138,9 +138,10 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - [x] Formatear con Pint
 - [x] Tests básicos (crear cliente, no superponer turnos, no borrar cliente con turnos): `tests/Feature/ClienteTest.php` y `TurnoTest.php`
 
-**Fase 9: Presentación en GitHub** ← estás acá (sigue: descripción y etiquetas del repo)
+**Fase 9: Presentación en GitHub** ← estás acá (sigue: pasar el repo a público)
 - [x] README completo: descripción, capturas reales (`docs/capturas/`), tecnologías, diagrama de la base (Mermaid), instalación, usuario de prueba, requisito PHP 8.3+
-- [ ] Descripción y etiquetas del repo
+- [x] Descripción y etiquetas del repo
+- [x] Logo, foto del local y fotos del equipo en la home (`public/img/`), con las capturas del README actualizadas
 - [ ] Demo online (opcional)
 
-**Versión 2:** varios servicios en una misma reserva, feriados, calendario semanal, recordatorios por email/WhatsApp, fotos reales del local y del equipo.
+**Versión 2:** varios servicios en una misma reserva, feriados, calendario semanal, recordatorios por email/WhatsApp, fotos de cortes (fade, navaja) en el hero.

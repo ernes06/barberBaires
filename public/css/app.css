@@ -277,6 +277,7 @@ body {
 }
 .logo:hover { color: var(--ink-on-dark); }
 .logo span { color: var(--orange); }
+.logo img { display: block; width: auto; height: 40px; }
 
 .buscador-oscuro {
     position: relative;
@@ -707,11 +708,13 @@ body {
     border-bottom: 1px solid var(--ink);
 }
 .home-logo {
+    display: block;
     font: 900 28px/.9 var(--font-display);
     text-transform: uppercase;
     color: var(--ink);
     text-decoration: none;
 }
+.home-logo img { display: block; width: auto; height: 52px; }
 .home-logo:hover { color: var(--ink); }
 .home-nav { display: flex; gap: 40px; }
 .home-nav a { font-weight: 500; font-size: 15px; text-decoration: none; }
@@ -719,7 +722,7 @@ body {
 
 .hero {
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: 1fr clamp(340px, 32vw, 460px);
     gap: 24px;
     padding-top: 40px;
 }
@@ -749,22 +752,16 @@ body {
 }
 .hero-pie p { max-width: 46ch; margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
 
-.hero-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
-.foto {
-    display: flex;
-    align-items: flex-end;
-    aspect-ratio: 1;
-    padding: 14px;
-    background: var(--dark-3);
-    color: var(--ink-on-dark-muted);
-    font-size: 12px;
-}
+.hero-fotos { display: flex; }
+/* la foto ocupa todo el alto del hero; object-fit recorta los costados sin deformarla */
 .foto-local {
-    grid-column: 1 / -1;
-    aspect-ratio: 4 / 5;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 425px;
+    object-fit: cover;
+    object-position: 84% center;
     background: var(--dark-2);
-    letter-spacing: 2px;
-    text-transform: uppercase;
 }
 
 .home-seccion { margin-top: 96px; }
@@ -804,12 +801,17 @@ body {
 }
 .barbero-foto {
     position: absolute;
-    top: 20px;
-    left: 20px;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--ink-on-dark-muted);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+/* con foto, los datos van sobre una franja negra para que se lean */
+.barbero-foto ~ .barbero-datos {
+    margin: 0 -20px -20px;
+    padding: 16px 20px 20px;
+    background: var(--ink);
 }
 .barbero-iniciales {
     position: absolute;
@@ -845,8 +847,7 @@ body {
 
 @media (max-width: 991.98px) {
     .hero { grid-template-columns: 1fr; }
-    .hero-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .foto-local { grid-column: auto; aspect-ratio: 1; }
+    .foto-local { height: auto; min-height: 0; aspect-ratio: 3 / 2; }
     .servicios { grid-template-columns: 1fr; gap: 16px; }
     .equipo { grid-template-columns: 1fr 1fr; }
 }
@@ -1017,7 +1018,7 @@ span.calendario-dia.es-hoy { text-decoration: underline 2px var(--orange); text-
 .confirmada-datos { width: 100%; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
 .login { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 20px; padding-top: 6vh; }
-.login-logo { font-size: 40px; }
+.login-logo img { height: 80px; }
 .login-caja { display: flex; flex-direction: column; gap: 16px; padding: 28px; }
 
 /* ---------- 15. Varios de Bootstrap ---------- */
