@@ -37,12 +37,16 @@ class SitioController extends Controller
         // la grilla del calendario empieza el lunes y termina el domingo
         $desde = $mes->copy()->startOfWeek(Carbon::MONDAY);
         $hasta = $mes->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+        // hoy solo se puede elegir si todavía no pasó el último horario del día
+        $quedanHorariosHoy = now()->format('H:i') < last(Turno::HORARIOS);
+
         $dias = [];
         for ($dia = $desde->copy(); $dia->lte($hasta); $dia->addDay()) {
             $dias[] = [
                 'fecha' => $dia->copy(),
                 'del_mes' => $dia->month === $mes->month,
-                'habilitado' => $dia->month === $mes->month && $dia->gte($hoy) && $dia->lte($limite) && Turno::abiertoEl($dia),
+                'habilitado' => $dia->month === $mes->month && $dia->gte($hoy) && $dia->lte($limite) && Turno::abiertoEl($dia)
+                    && ! ($dia->isToday() && ! $quedanHorariosHoy),
             ];
         }
 

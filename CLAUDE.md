@@ -68,6 +68,7 @@ Usar la terminal de Laragon o verificar antes con `php -v` que sea 8.3+.
 - Acciones que no son CRUD (cancelar, completar, ausente, hoy, exportar, importar) van como rutas extra **antes** del `Route::resource`.
 - Sitio público (`SitioController`: home `/`, `/reservar`, confirmación) sin login, con su layout `layouts/sitio`. Datos de la barbería en `config/barberia.php`.
 - El panel pide login (grupo `auth` en `routes/web.php`); `/login` y su POST van en el grupo `guest`. Login propio en `LoginController`, sin Breeze ni npm, con límite de 5 intentos por minuto (`RateLimiter`). Ya logueado, `/login` lleva a `turnos.hoy` (`redirectUsersTo` en `bootstrap/app.php`).
+- Zona horaria `America/Argentina/Buenos_Aires` en `config/app.php` (antes era UTC y la reserva creía que eran 3 horas más tarde).
 - Nunca llamar a un método del modelo igual que una columna (por eso `Turno::horaDesdeMinutos()` y no `hora()`): Eloquent lo confunde con una relación.
 - Traducciones propias en `lang/es` (paginación) y `lang/es.json`.
 - Diseño: `DESIGN.md` es la fuente de verdad. Tokens (colores, fuentes) como variables CSS en `public/css/app.css`, cargado después de Bootstrap (sin Vite). Íconos con el componente `<x-icono nombre="..." />`. Radio 0, sin sombras, naranja solo para la acción principal. Capturas de referencia en `capturas/`. Fechas cortas en castellano con `App\Support\Fecha`.

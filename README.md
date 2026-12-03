@@ -20,6 +20,8 @@ Sistema de turnos para una barbería de Palermo, hecho con Laravel siguiendo el 
 - MySQL (el proyecto corre en Laragon) con una base llamada `barberia`
 - Conexión a internet: Bootstrap y las tipografías se cargan desde un CDN (no se usa npm ni Vite)
 
+La app usa la hora de Buenos Aires (`timezone` en `config/app.php`). Es importante: la reserva tacha los horarios de hoy que ya pasaron y decide qué días se pueden elegir según esa hora.
+
 ## Instalación
 
 ```bash
@@ -173,7 +175,7 @@ Usa su propio layout, `resources/views/layouts/sitio.blade.php`, sin el marco de
 
 `SitioController@reservar` arma la página y `ReservaRequest` valida el envío.
 
-- **Calendario del mes** (lunes primero). Solo se pueden elegir los días de hoy en adelante, hasta 60 días, que abra la barbería. Los días pasados, los domingos y los lunes aparecen apagados. Hoy va subrayado en naranja y el día elegido en negro. Las flechas cambian de mes (`?mes=`).
+- **Calendario del mes** (lunes primero). Solo se pueden elegir los días de hoy en adelante, hasta 60 días, que abra la barbería. Hoy deja de poder elegirse cuando pasa el último horario (19:30), y la página abre en el próximo día abierto. Los días pasados, los domingos y los lunes aparecen apagados. Hoy va subrayado en naranja y el día elegido en negro. Las flechas cambian de mes (`?mes=`).
 - **Horarios:** la grilla de `Turno::HORARIOS`. Los ocupados aparecen **tachados**.
 - **Servicio:** se elige uno (los combos, como Corte + barba, ya son un servicio).
 - **Barbero:** "Cualquiera, el primero libre" o uno en particular.
